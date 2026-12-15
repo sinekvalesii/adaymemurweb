@@ -41,6 +41,9 @@ jobs:
         run: python -m adaymemur --out ../_site --content ../content
       - name: Site dosyaları
         run: cp -r site/. _site/ && touch _site/.nojekyll
+      - name: Arama motoru sayfaları
+        continue-on-error: true
+        run: python seo/olustur.py _site "$SITE_URL"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

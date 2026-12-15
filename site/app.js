@@ -108,7 +108,7 @@ const ilSirali = () => Object.entries(IL).sort((a,b)=>a[1].localeCompare(b[1],"t
 
 function vIlanlar() {
   const ilObj = Object.fromEntries(ilSirali());
-  $("#ana").innerHTML = `<h1>Kamu ilanları, <span class="vurgu">tek yerde.</span></h1><p class="alt">${aktifler().filter(i => !i.duyuru).length} açık ilan · resmî kaynaklardan otomatik derlenir · ${GUNCEL ? "güncelleme " + new Date(GUNCEL).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}) : ""}</p>
+  $("#ana").innerHTML = `<h1>Memur ve KPSS ilanları, <span class="vurgu">tek yerde.</span></h1><p class="alt">${aktifler().filter(i => !i.duyuru).length} açık ilan · resmî kaynaklardan otomatik derlenir · ${GUNCEL ? "güncelleme " + new Date(GUNCEL).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}) : ""}</p>
   <input type="search" id="f-arama" class="ara" placeholder="Kurum, unvan, il ara…" value="${esc(filtre.arama)}"><div class="arac filtreler">
   <select id="f-tur">${secenek(TUR, filtre.tur, "Tüm kadrolar")}</select>
   <select id="f-egitim">${secenek(EG, filtre.egitim, "Tüm öğrenim")}</select>

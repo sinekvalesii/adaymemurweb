@@ -32,8 +32,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r pipeline/requirements.txt pywebpush google-auth
+      # Pages ayarlarında özel alan adı (ör. adaymemur.com.tr) tanımlı ve HTTPS ile açılıyorsa
+      # site o adresle yayımlanır (canonical, sitemap, bildirim bağlantıları); değilse github.io adresi kullanılır.
+      - name: Site adresi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CNAME=$(gh api "repos/${{ github.repository }}/pages" --jq '.cname // empty' 2>/dev/null || true)
+          if [ -n "$CNAME" ] && curl -sfL -m 20 -o /dev/null "https://$CNAME/"; then
+            echo "PUBLIC_URL=https://$CNAME" >> "$GITHUB_ENV"
+          else
+            echo "PUBLIC_URL=$SITE_URL" >> "$GITHUB_ENV"
+          fi
       - name: Önceki ilan listesi
-        run: curl -sf "$SITE_URL/data/ilanlar.json" -o /tmp/eski.json || echo '{}' > /tmp/eski.json
+        run: curl -sfL "$SITE_URL/data/ilanlar.json" -o /tmp/eski.json || echo '{}' > /tmp/eski.json
       - name: İlanları topla
         working-directory: pipeline
         env:
@@ -43,7 +55,7 @@ jobs:
         run: cp -r site/. _site/ && touch _site/.nojekyll
       - name: Arama motoru sayfaları
         continue-on-error: true
-        run: python seo/olustur.py _site "$SITE_URL"
+        run: python seo/olustur.py _site "$PUBLIC_URL"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -57,4 +69,5 @@ jobs:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           FCM_SA: ${{ secrets.FCM_SA }}
+          SITE_URL: ${{ env.PUBLIC_URL }}
         run: python notify/bildir.py /tmp/eski.json _site/data/ilanlar.json

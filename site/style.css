@@ -233,3 +233,4 @@ button.ana,a.b.ana{background:var(--ink);color:var(--paper);border-color:var(--i
 @media(max-width:760px){nav a span{white-space:nowrap;font-size:10.5px;letter-spacing:-.1px}}
 .uyari-kart{border-left:4px solid var(--warn);background:var(--warnbg)}.uyari-kart b{display:block;margin-bottom:4px}.uyari-kart p{margin:0}
 .uyari-kart.iptal{border-left-color:var(--no);background:var(--nobg)}.iptal-kart{opacity:.75}
+.populer{display:block;margin:10px 0;line-height:1.9;font-size:13px}.populer a{color:var(--ink2)}

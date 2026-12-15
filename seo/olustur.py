@@ -9,6 +9,7 @@ _site/data/ilanlar.json'dan:
 Kullanım: python seo/olustur.py _site https://kullanici.github.io/depo
 """
 import html, json, re, sys, unicodedata
+from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
@@ -22,6 +23,27 @@ EG_SCHEMA = {"ilkogretim": "high school", "ortaogretim": "high school", "onlisan
              "lisans": "bachelor degree", "yukseklisans": "postgraduate degree", "doktora": "postgraduate degree"}
 AY = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 PLAY = "https://play.google.com/store/apps/details?id=com.selcukyus.adaymemur"
+# Sık aranan unvan/alan sayfaları: (slug, başlık, başlık+unvanlarda aranacak katlanmış ifade)
+ANAHTAR = [
+    ("zabita-memuru-alimi", "Zabıta memuru alımı", r"zabita"),
+    ("guvenlik-gorevlisi-alimi", "Güvenlik görevlisi alımı", r"guvenlik gorevli|koruma ve guvenlik|ozel guvenlik"),
+    ("vhki-veri-hazirlama-alimi", "VHKİ (veri hazırlama ve kontrol işletmeni) alımı", r"veri hazirlama|vhki"),
+    ("buro-personeli-alimi", "Büro personeli alımı", r"buro personel|buro memuru|sekreter"),
+    ("temizlik-personeli-alimi", "Temizlik personeli alımı", r"temizlik"),
+    ("saglik-personeli-alimi", "Sağlık personeli alımı (hemşire, ebe, sağlık teknikeri)", r"hemsire|ebe\b|saglik personel|saglik teknik|saglik memuru|tibbi|eczaci|hekim|fizyoterapist|diyetisyen|ebe "),
+    ("polis-bekci-asker-alimi", "Polis, bekçi ve asker alımı", r"polis|bekci|jandarma|astsubay|uzman erbas|subay|sozlesmeli er"),
+    ("itfaiye-eri-alimi", "İtfaiye eri alımı", r"itfaiye"),
+    ("sofor-alimi", "Şoför alımı", r"sofor|surucu"),
+    ("muhendis-alimi", "Mühendis alımı", r"muhendis"),
+    ("tekniker-teknisyen-alimi", "Tekniker ve teknisyen alımı", r"tekniker|teknisyen"),
+    ("ogretim-uyesi-alimi", "Öğretim üyesi ve öğretim görevlisi alımı", r"ogretim uyesi|ogretim gorevlisi|ogretim elemani|doktor ogretim"),
+    ("arastirma-gorevlisi-alimi", "Araştırma görevlisi alımı", r"arastirma gorevlisi"),
+    ("avukat-alimi", "Avukat alımı", r"avukat"),
+    ("bilisim-personeli-alimi", "Bilişim personeli alımı", r"bilisim|yazilim|bilgisayar|programci|sistem uzman"),
+    ("uzman-yardimcisi-alimi", "Uzman yardımcısı ve müfettiş yardımcısı alımı", r"uzman yardimcisi|mufettis yardimcisi|denetci yardimcisi"),
+    ("belediye-personel-alimi", "Belediye personel alımı", r"belediye"),
+    ("universite-personel-alimi", "Üniversite personel alımı", r"universite"),
+]
 e = lambda s: html.escape(str(s or ""), quote=True)
 
 
@@ -29,6 +51,12 @@ def slug(s):
     s = s.replace("ı", "i").replace("İ", "i").lower()
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def katla(s):
+    s = (s or "").replace("ı", "i").replace("İ", "i").replace("I", "i").lower()
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", s)
 
 
 def tarih(s):
@@ -159,9 +187,10 @@ def main(site, base):
     for i in aktif:
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
-        f"<a href='{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
+        f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
-        f"<a href='{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div></div>")
+        f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/ilanlar/{sl}.html'>{e(ad.split(' (')[0])}</a>" for sl, ad, _ in ANAHTAR) + "</div></div>")
     (site / "ilanlar/index.html").write_text(liste_sayfasi(base, "ilanlar/", f"Güncel kamu personel alımı ilanları {yil}",
         f"Başvurusu devam eden {len(aktif)} kamu ilanı: memur, sözleşmeli personel, işçi, polis ve akademik alımlar. KPSS şartları ve son başvuru tarihleriyle.", aktif, gez), encoding="utf-8")
     for k, v in il_say.items():
@@ -176,11 +205,39 @@ def main(site, base):
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} alımı ilanları {yil}",
             f"Başvurusu devam eden {len(v)} {ad.lower()} alımı ilanı. KPSS puan şartları, kadro yerleri ve son başvuru tarihleri.", v, gez), encoding="utf-8")
         url_listesi.append((f"{base}/{yol}", None))
+    # Unvan / alan sayfaları (her zaman üretilir; ana sayfadaki "popüler aramalar" bağlantıları bunlara gider)
+    ilan_aktif = [i for i in aktif if not i.get("duyuru")]
+    for sl, ad, rx in ANAHTAR:
+        r_ = re.compile(rx)
+        v = [i for i in ilan_aktif if r_.search(katla(" ".join([i["baslik"], i.get("kurum") or "", " ".join(i.get("unvanlar") or [])])))]
+        yol = f"ilanlar/{sl}.html"
+        (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} ilanları {yil}",
+            (f"Başvurusu devam eden {len(v)} {ad.lower()} ilanı: kurum, kadro yeri, KPSS şartı ve son başvuru tarihleriyle. Resmî kaynaklardan otomatik derlenir." if v else
+             f"{ad} ilanları resmî kaynaklardan her 15 dakikada taranır. Şu an açık ilan yoksa yeni ilan çıktığında bildirim almak için uygulamayı indir."), v, gez), encoding="utf-8")
+        url_listesi.append((f"{base}/{yol}", None))
+    # Kurum sayfaları ("Sağlık Bakanlığı personel alımı" gibi aramalar) — en az 2 açık ilanı olan kurumlar
+    kurumlar = defaultdict(list)
+    for i in ilan_aktif:
+        if i.get("kurum"):
+            kurumlar[i["kurum"].strip()].append(i)
+    (site / "kurum").mkdir(exist_ok=True)
+    kurum_link = []
+    for ad, v in sorted(kurumlar.items(), key=lambda kv: -len(kv[1])):
+        if len(v) < 2 or not slug(ad):
+            continue
+        yol = f"kurum/{slug(ad)[:80]}.html"
+        (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} personel alımı ilanları {yil}",
+            f"{ad} tarafından yayımlanan ve başvurusu devam eden {len(v)} ilan: kadrolar, KPSS şartları ve son başvuru tarihleri.", v, gez), encoding="utf-8")
+        url_listesi.append((f"{base}/{yol}", None)); kurum_link.append((ad, yol, len(v)))
+    # Tüm ilanlar sayfasına unvan ve kurum dizini ekle
+    dizin = ("<div class='kutu'><b>Kuruma göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in kurum_link[:40]) + "</div></div>") if kurum_link else ""
+    idx = site / "ilanlar/index.html"
+    idx.write_text(idx.read_text(encoding="utf-8").replace("<ul class='l'>", dizin + "<ul class='l'>", 1), encoding="utf-8")
     bugun = date.today().isoformat()
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "\n".join(f"<url><loc>{e(u)}</loc><lastmod>{m or bugun}</lastmod></url>" for u, m in url_listesi) + "\n</urlset>\n", encoding="utf-8")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
-    print(f"SEO: {len(aktif)} ilan sayfası ({jp} JobPosting), {len(il_say)} il, {len(tur_say)} tür, {len(url_listesi)} URL")
+    print(f"SEO: {len(aktif)} ilan sayfası ({jp} JobPosting), {len(il_say)} il, {len(tur_say)} tür, {len(ANAHTAR)} unvan, {len(kurum_link)} kurum, {len(url_listesi)} URL")
 
 
 if __name__ == "__main__":

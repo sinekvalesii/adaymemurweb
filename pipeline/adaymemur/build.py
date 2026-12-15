@@ -285,6 +285,8 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
     sinir = (today - timedelta(days=60)).isoformat()
     meta["uzatma"] = {k: v for k, v in hafiza_u.items() if (v.get("yeni") or "") >= sinir}
     meta["iptal"] = {k: v for k, v in hafiza_i.items() if (v.get("tarih") or "") >= sinir}
+    for satir in rapor.pop("detay"):
+        log.info("  %s", satir)
     log.info("Yaşam döngüsü: %s, yeniden kontrol %d", rapor, rechecked)
 
     yayin = dedupe(canli)

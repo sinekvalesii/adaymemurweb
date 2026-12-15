@@ -70,10 +70,11 @@ def uygula(items: list[dict], today: date) -> tuple[list[dict], list[dict], dict
     for it in items:
         t = it.get("_duyuru") or tur(it["baslik"], it.get("_metin", ""))
         (duyurular if t else asil).append((it, t) if t else it)
-    iptaller, rapor = [], {"uzatma": 0, "iptal": 0, "eslesmeyen": 0}
+    iptaller, rapor = [], {"uzatma": 0, "iptal": 0, "eslesmeyen": 0, "detay": []}
     gizle: set[str] = set()
     for d, t in duyurular:
         o = eslestir(d, asil, 0.2 if t == "uzatma" else 0.34)
+        rapor["detay"].append(f"{t}: [{d['id']}] {d['baslik'][:70]} -> " + (f"[{o['id']}] {o['baslik'][:70]}" if o else "eşleşmedi"))
         if t == "uzatma":
             yeni = d.get("sonBasvuru")
             if o and yeni and (not o.get("sonBasvuru") or yeni > o["sonBasvuru"]):

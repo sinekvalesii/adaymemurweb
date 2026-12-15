@@ -39,11 +39,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           CNAME=$(gh api "repos/${{ github.repository }}/pages" --jq '.cname // empty' 2>/dev/null || true)
+          CNAME=${CNAME:-adaymemur.com.tr}
           if [ -n "$CNAME" ] && curl -sfL -m 20 -o /dev/null "https://$CNAME/"; then
             echo "PUBLIC_URL=https://$CNAME" >> "$GITHUB_ENV"
           else
             echo "PUBLIC_URL=$SITE_URL" >> "$GITHUB_ENV"
           fi
+          grep PUBLIC_URL "$GITHUB_ENV"
       - name: Önceki ilan listesi
         run: curl -sfL "$SITE_URL/data/ilanlar.json" -o /tmp/eski.json || echo '{}' > /tmp/eski.json
       - name: İlanları topla

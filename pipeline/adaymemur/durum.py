@@ -82,8 +82,9 @@ def uygula(items: list[dict], today: date) -> tuple[list[dict], list[dict], dict
         (duyurular if t else asil).append((it, t) if t else it)
     ekler, rapor = [], {"uzatma": 0, "iptal": 0, "duzeltme": 0, "eslesmeyen": 0, "detay": []}
     gizle: set[str] = set()
+    adaylar = list(asil)  # yalnız gerçek ilanlar; duyuru başka bir duyuruyla eşleşmesin
     for d, t in duyurular:
-        o = eslestir(d, asil, 0.2 if t == "uzatma" else 0.34)
+        o = eslestir(d, adaylar, 0.2 if t == "uzatma" else 0.34)
         rapor["detay"].append(f"{t}: [{d['id']}] {d['baslik'][:70]} -> " + (f"[{o['id']}] {o['baslik'][:70]}" if o else "eşleşmedi"))
         if not o:
             d["duyuru"] = t

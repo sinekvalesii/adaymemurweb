@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const kalan = s => { if (!s) return null; const d = new Date(s + "T23:59:59+03:00"); return Math.floor((d - Date.now()) / 864e5); };
 const tarih = s => s ? new Date(s).toLocaleDateString("tr-TR", {day:"numeric", month:"long", year:"numeric"}) : "";
 
-let ILANLAR = [], GUNCEL = "", profil = Object.assign({egitim:"", bolum:"", puanlar:{}, iller:[]}, oku("am_profil", {})), kayit = oku("am_kayit", []);
+let ILANLAR = [], IPTALLER = [], GUNCEL = "", profil = Object.assign({egitim:"", bolum:"", puanlar:{}, iller:[]}, oku("am_profil", {})), kayit = oku("am_kayit", []);
 let filtre = {arama:"", tur:"", egitim:"", puanTuru:"", puan:"", il:"", siralama:"yeni"};
 
 // ---- Uygunluk (Android uygulamasıyla aynı mantık) ----
@@ -80,6 +80,7 @@ function kart(i, u) {
   const cip = [TUR[i.tur], i.kadro ? `${i.kadro} kadro` : "", ...i.kpss.map(x => x.min ? `${x.tur} ≥ ${x.min}` : x.tur), ...i.egitim.map(e=>EG[e])].filter(Boolean);
   const etk = u ? `<span class="etiket e-${u.durum}">${{UYGUN:"✓ Uygunsun",KONTROL:"Kontrol et",DEGIL:"Uygun değil"}[u.durum]}</span>` : "";
   if (acilmadi(i)) cip.unshift(`Başvuru açılışı: ${kisaT(i.basvuruBaslangic)}`);
+  if (i.uzatma) cip.unshift(`Süre uzatıldı: ${kisaT(i.uzatma.yeni)}`);
   return `<a class="kart ${u?.durum==="UYGUN"?"k-uygun":""}" href="#/ilan/${encodeURIComponent(i.id)}"><div class="ust1"><div class="logo">${esc(bas)}</div><div><div class="kurum">${esc(i.kurum)}</div><div class="kurum">${esc(i.iller.length ? i.iller.slice(0,3).map(x=>IL[x]).join(", ") + (i.iller.length>3?"…":"") : "Türkiye geneli")}</div></div></div>
   <div class="bas">${esc(i.baslik)}</div><div class="cipler">${cip.map(c=>`<span class="cip ${c.startsWith("Başvuru ")?"c-yakin":""}">${esc(c)}</span>`).join("")}</div>
   <div class="alt1"><span class="son ${k!==null&&k<=2?"acil":""}">${son}</span>${etk}</div></a>`;
@@ -104,7 +105,7 @@ const ilSirali = () => Object.entries(IL).sort((a,b)=>a[1].localeCompare(b[1],"t
 
 function vIlanlar() {
   const ilObj = Object.fromEntries(ilSirali());
-  $("#ana").innerHTML = `<h1>Kamu ilanları, <span class="vurgu">tek yerde.</span></h1><p class="alt">${ILANLAR.length} güncel ilan · resmî kaynaklardan otomatik derlenir · ${GUNCEL ? "güncelleme " + new Date(GUNCEL).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}) : ""}</p>
+  $("#ana").innerHTML = `<h1>Kamu ilanları, <span class="vurgu">tek yerde.</span></h1><p class="alt">${aktifler().length} açık ilan · resmî kaynaklardan otomatik derlenir · ${GUNCEL ? "güncelleme " + new Date(GUNCEL).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}) : ""}</p>
   <input type="search" id="f-arama" class="ara" placeholder="Kurum, unvan, il ara…" value="${esc(filtre.arama)}"><div class="arac filtreler">
   <select id="f-tur">${secenek(TUR, filtre.tur, "Tüm kadrolar")}</select>
   <select id="f-egitim">${secenek(EG, filtre.egitim, "Tüm öğrenim")}</select>
@@ -137,11 +138,14 @@ function vUygun() {
   pushBagla();
 }
 function vKayitli() {
-  const l = ILANLAR.filter(i => kayit.includes(i.id));
-  $("#ana").innerHTML = `<h1>Kayıtlı <span class="vurgu">ilanlar</span></h1>` + (l.length ? l.map(i => kart(i, profilVar() ? uygunluk(i, profil) : null)).join("") : `<p class="bos">Henüz ilan kaydetmedin. İlan detayında “Kaydet”e bas.</p>`);
+  const l = ILANLAR.filter(i => kayit.includes(i.id)), ip = IPTALLER.filter(x => kayit.includes(x.id));
+  $("#ana").innerHTML = `<h1>Kayıtlı <span class="vurgu">ilanlar</span></h1>` + ip.map(x => `<a class="kart iptal-kart" href="#/ilan/${encodeURIComponent(x.id)}"><div class="kurum">${esc(x.kurum || "")}</div><div class="bas">${esc(x.baslik)}</div><div class="alt1"><span class="son acil">İptal edildi · ${tarih(x.tarih)}</span></div></a>`).join("") + (l.length ? l.map(i => kart(i, profilVar() ? uygunluk(i, profil) : null)).join("") : ip.length ? "" : `<p class="bos">Henüz ilan kaydetmedin. İlan detayında “Kaydet”e bas.</p>`);
 }
 async function vIlan(id) {
-  const i = ILANLAR.find(x => x.id === id); if (!i) { $("#ana").innerHTML = `<p class="bos">İlan bulunamadı. <a href="#/">Tüm ilanlar</a></p>`; return; }
+  const i = ILANLAR.find(x => x.id === id);
+  if (!i) { const ip = IPTALLER.find(x => x.id === id);
+    $("#ana").innerHTML = ip ? `<a class="geri" href="#/">← İlanlar</a><div class="panel uyari-kart iptal"><b>Bu ilan iptal edildi</b><p>${esc(ip.kurum || "")} “${esc(ip.baslik)}” ilanını ${tarih(ip.tarih)} tarihinde iptal etti. Başvuru yapılamaz.</p><a href="${esc(ip.url)}" target="_blank" rel="noopener">İptal duyurusu ↗</a></div>`
+      : `<p class="bos">Bu ilan artık yayında değil. <a href="#/">Güncel ilanlar</a></p>`; return; }
   const k = kalan(i.sonBasvuru);
   const unv = [...new Set((i.unvanlar||[]).length ? i.unvanlar : [i.baslik])].slice(0, 25);
   let tk = (profil.takip||[]).find(t => t.id === i.id), tKurum = tk ? !!tk.kurum : false, tIl = tk ? tk.profilIlleri !== false : true;
@@ -160,6 +164,8 @@ async function vIlan(id) {
     <div class="eylem"><a class="btn birincil" href="${esc(i.url)}" target="_blank" rel="noopener">${acilmadi(i) ? "Resmî ilanı aç ↗" : "Başvur · Resmî ilan ↗"}</a>
     <button class="btn ikincil ${kayitli?"secili":""}" id="kaydet" aria-pressed="${kayitli}">${kayitli ? "★ Kaydedildi" : "☆ Kaydet"}</button><button class="btn ikincil paylas-btn" id="paylas" aria-label="Paylaş" title="Paylaş">↗</button></div>
     ${i.sonBasvuru ? `<a class="takvim" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Son başvuru: " + i.baslik)}&dates=${i.sonBasvuru.replace(/-/g,"")}/${i.sonBasvuru.replace(/-/g,"")}">📅 Son başvuruyu takvime ekle</a>` : ""}</div>
+    ${i.uzatma ? `<div class="panel uyari-kart uzatma"><b>Başvuru süresi uzatıldı</b><p>Son başvuru ${i.uzatma.eski ? tarih(i.uzatma.eski) + " yerine " : ""}<b>${tarih(i.uzatma.yeni)}</b> oldu.${i.uzatma.url ? ` <a href="${esc(i.uzatma.url)}" target="_blank" rel="noopener">Uzatma duyurusu ↗</a>` : ""}</p></div>` : ""}
+    ${k !== null && k < 0 ? `<div class="panel uyari-kart iptal"><b>Başvuru süresi doldu</b><p>Bu ilanın son başvuru tarihi ${tarih(i.sonBasvuru)} idi. Kurum süreyi uzatırsa burada otomatik güncellenir.</p></div>` : ""}
     ${acilmadi(i) ? `<div class="panel acilis-kart"><div class="a-ikon">⏳</div><div class="a-metin"><b>Başvurular ${tarih(i.basvuruBaslangic)} tarihinde açılıyor</b><span>Açıldığı anda e-posta ve anlık bildirim gönderelim.</span></div><button class="btn ${takipte?"ikincil secili":"birincil"}" id="acilis">${takipte ? "✓ Haber verilecek" : "Açılınca haber ver"}</button></div>` : ""}
     ${u ? `<div class="panel"><h2>Sana uygun mu?</h2><ul class="gerekce">${u.g.map(([s,m]) => `<li class="g-${s}"><i>${s==="E"?"✓":s==="H"?"✕":"!"}</i>${esc(m)}</li>`).join("")}</ul></div>` : `<a class="banner" href="${KULLANICI?"#/profil":"#/kayit"}"><span class="b-ikon">✓</span><div><b>Bu ilana uygun musun?</b><small>Profilini doldur, şartları seninle karşılaştıralım</small></div><em>→</em></a>`}
     <div class="panel takip-kart"><h2>🔔 Benzer ilanlar çıkınca haber al</h2><p class="not">Seçtiğin unvanda yeni ilan yayımlandığı anda e-posta ve bildirim gelir.</p>
@@ -496,7 +502,7 @@ tema();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 (async () => {
   const q = new URLSearchParams(location.search).get("iptal");
-  try { const d = await (await fetch("data/ilanlar.json", {cache:"no-cache"})).json(); ILANLAR = d.ilanlar; GUNCEL = d.guncelleme; }
+  try { const d = await (await fetch("data/ilanlar.json", {cache:"no-cache"})).json(); ILANLAR = d.ilanlar; IPTALLER = d.iptaller || []; GUNCEL = d.guncelleme; }
   catch { $("#ana").innerHTML = `<p class="bos">İlanlar yüklenemedi. İnternet bağlantını kontrol et.</p>`; }
   try { await hesapYukle(); } catch {}
   if (KURTARMA) history.replaceState(null, "", location.pathname + "#/sifre");

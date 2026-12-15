@@ -114,7 +114,8 @@ def ilan_sayfasi(i, metin, base):
     unv = list(dict.fromkeys(i.get("unvanlar") or []))
     bilgi = [("Kurum", i.get("kurum")), ("Kadro yeri", iller(i)), ("Kadro türü", TUR.get(i.get("tur"), ("",))[0]),
              ("Kadro sayısı", i.get("kadro")), ("Öğrenim", eg), ("KPSS", kpss),
-             ("Başvuru başlangıcı", tarih(i.get("basvuruBaslangic")) if i.get("basvuruBaslangic") else None), ("Son başvuru", son)]
+             ("Başvuru başlangıcı", tarih(i.get("basvuruBaslangic")) if i.get("basvuruBaslangic") else None), ("Son başvuru", son),
+             ("Süre uzatımı", f"{tarih((i.get('uzatma') or {}).get('eski')) or 'Önceki tarih'} → {tarih(i['uzatma']['yeni'])}" if (i.get("uzatma") or {}).get("yeni") else None)]
     govde = f"""<h1>{e(i['baslik'])}</h1><p class="kurum">{e(i.get('kurum'))} · {e(iller(i))}</p>
 <div class="kutu bilgi">{''.join(f'<div><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in bilgi if b)}</div>
 <p><a class="btn b1" href="{e(i.get('url'))}" rel="nofollow noopener" target="_blank">Resmî ilanı aç ↗</a>

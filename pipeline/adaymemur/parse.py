@@ -69,6 +69,7 @@ def tarihler(text: str, yayin: date | None = None) -> tuple[str | None, str | No
     """(basvuru_baslangic, son_basvuru) ISO tarihleri. Bulunamazsa (None, None)."""
     t = fold(text)
     ref = yayin or date.today()
+    uzatma = bool(re.search(r"uzatil|uzatim", t))  # süre uzatımı: aynı puandaki adaylardan en geç tarih seçilir
     adaylar: list[tuple[int, date | None, date]] = []  # (skor, baslangic, son)
 
     def skor(pos: int, end: int) -> int:
@@ -77,10 +78,14 @@ def tarihler(text: str, yayin: date | None = None) -> tuple[str | None, str | No
         s = 0
         if _BASVURU_KW.search(once):
             s += 3
-        if re.search(r"tarihleri arasinda|arasinda|kadar|son gun", sonra):
+        if re.search(r"tarihleri arasinda|arasinda|kadar|son gun|sona er|bitecek|son bulacak", sonra):
             s += 2
+        if re.match(r"\s*(?:tarihin(?:de|den)|gunu(?:nden)?)?\s*(?:saat\s*[\d:.]+\s*)?(?:itibaren|basla)", sonra):
+            s -= 3  # başlangıç tarihi
         if re.search(r"sinav|mulakat|sozlu|yazili|sonuc|ilan edil|yayim", once[-60:]):
             s -= 2
+        if uzatma and re.search(r"uzat", t[max(0, pos - 120):end + 120]):
+            s += 3
         return s
 
     for i, rx in enumerate(_RANGE_PATTERNS):
@@ -89,7 +94,7 @@ def tarihler(text: str, yayin: date | None = None) -> tuple[str | None, str | No
             if e and (not b or b <= e) and (e - ref).days > -400 and (e - ref).days < 400:
                 adaylar.append((skor(m.start(), m.end()) + 1, b, e))
 
-    if not adaylar:
+    if not adaylar or uzatma:
         for rx in _SINGLE:
             for m in rx.finditer(t):
                 g = m.groups()
@@ -97,12 +102,12 @@ def tarihler(text: str, yayin: date | None = None) -> tuple[str | None, str | No
                 if not d:
                     continue
                 s = skor(m.start(), m.end())
-                if s >= 3 and abs((d - ref).days) < 400:
+                if s >= 3 and abs((d - ref).days) < 400 and (not adaylar or not any(a[2] == d for a in adaylar)):
                     adaylar.append((s, None, d))
 
     if not adaylar:
         return None, None
-    adaylar.sort(key=lambda x: (-x[0], x[2]))
+    adaylar.sort(key=lambda x: (-x[0], -x[2].toordinal() if uzatma else x[2].toordinal()))
     _, b, e = adaylar[0]
     if yayin and e < yayin:
         return None, None

@@ -231,3 +231,5 @@ button.ana,a.b.ana{background:var(--ink);color:var(--paper);border-color:var(--i
 @media(min-width:761px){.memnun{bottom:24px}}
 .eylem:has(.paylas-btn){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 52px}.eylem:has(.paylas-btn)>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.paylas-btn{padding-left:0!important;padding-right:0!important;font-size:18px}
 @media(max-width:760px){nav a span{white-space:nowrap;font-size:10.5px;letter-spacing:-.1px}}
+.uyari-kart{border-left:4px solid var(--warn);background:var(--warnbg)}.uyari-kart b{display:block;margin-bottom:4px}.uyari-kart p{margin:0}
+.uyari-kart.iptal{border-left-color:var(--no);background:var(--nobg)}.iptal-kart{opacity:.75}

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import requests
 
-from . import llm, parse
+from . import durum as yasam, llm, parse
 from .http import session
 from .models import Ham, SourceError
 from .notify import Notifier, pro_condition
@@ -24,6 +24,7 @@ TR = timezone(timedelta(hours=3))
 SOURCES = {"kariyerkapisi": kariyerkapisi, "ilangov": ilangov, "iskur": iskur}
 SCHEMA_VERSION = 1
 ENRICH_BUDGET_S = int(os.environ.get("ENRICH_BUDGET_S", "600"))
+RECHECK_PER_RUN = int(os.environ.get("RECHECK_PER_RUN", "25"))
 LLM_PER_RUN = int(os.environ.get("LLM_PER_RUN", "25"))
 FREE_DIGEST_HOUR = 19  # TR saati
 
@@ -91,6 +92,7 @@ def to_ilan(h: Ham, prev: dict | None, ts: str) -> dict:
             it[k] = v
         it["_llm"] = prev["_llm"]
     it["_metinHash"] = hash_text(h.metin)
+    it["_duyuru"] = yasam.tur(h.baslik, h.metin)
     return it
 
 
@@ -134,8 +136,21 @@ def keep(it: dict, today: date, present: bool) -> bool:
 PUBLIC_FIELDS = [
     "id", "kaynak", "baslik", "kurum", "tur", "iller", "egitim", "kpss", "kpssGerekli", "bolumSarti",
     "bolumler", "kadro", "unvanlar", "basvuruBaslangic", "sonBasvuru", "yayin", "eklenme", "url", "logo",
-    "ozet", "detay", "kaynaklar",
+    "ozet", "detay", "kaynaklar", "uzatma",
 ]
+
+
+def _yeniden_kontrol(h: Ham, p: dict | None, today: date) -> bool:
+    """Önbellekteki metni yeniden okumaya değer mi? Son başvuru dolmuş/yaklaşmışsa 12 saatte bir, değilse 3 günde bir."""
+    try:
+        son_kontrol = datetime.fromisoformat(h.extra.get("kontrol"))
+    except (TypeError, ValueError):
+        return True
+    gecen = now_tr() - son_kontrol
+    son = _d(h.son_basvuru or (p or {}).get("sonBasvuru"))
+    if son and son <= today + timedelta(days=1):
+        return gecen >= timedelta(hours=12)
+    return gecen >= timedelta(days=3)
 
 
 # --- ana akış ------------------------------------------------------------------
@@ -170,11 +185,15 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
     # Önceden zenginleştirilmiş metni geri yükle; yeni / eksikleri zenginleştir
     budget_end = time.time() + ENRICH_BUDGET_S
     enriched = 0
+    yeniden: list[tuple[Ham, dict]] = []
     for h in hamlar.values():
         old = prev_ham.get(h.id)
         if old and old.get("metin") and (h.kaynak != "kariyerkapisi" or len(old["metin"]) > 400):
             h.metin = old["metin"]
             h.son_basvuru = h.son_basvuru or old.get("son_basvuru")
+            h.extra["kontrol"] = old.get("extra", {}).get("kontrol") or old.get("extra", {}).get("ilk") or ts
+            if _yeniden_kontrol(h, prev.get(h.id), today):
+                yeniden.append((h, old))
             continue
         tries = (old or {}).get("extra", {}).get("tries", 0)
         if tries >= 4 or time.time() > budget_end:
@@ -186,6 +205,27 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
         except (requests.RequestException, ValueError, KeyError) as e:
             log.debug("zenginleştirme hatası %s: %s", h.id, e)
         h.extra["tries"] = tries + (0 if h.metin else 1)
+        h.extra["kontrol"] = ts
+
+    # Kaynakta hâlâ yayında olan ilanların metnini yeniden oku: süresi dolmak üzere / dolmuş görünen
+    # (uzatılmış olabilir) ilanlar önce, sonra 3 günden eski kontroller. Kurum metni güncellerse
+    # (süre uzatımı, düzeltme) tarih ve şartlar yeniden ayrıştırılır.
+    yeniden.sort(key=lambda x: (_d(x[0].son_basvuru or (prev.get(x[0].id) or {}).get("sonBasvuru")) or date.max, x[0].extra["kontrol"]))
+    rechecked = 0
+    for h, old in yeniden:
+        if time.time() > budget_end or rechecked >= RECHECK_PER_RUN:
+            break
+        eski_metin, eski_son = h.metin, h.son_basvuru
+        h.metin = ""
+        try:
+            SOURCES[h.kaynak].enrich(s, h)
+        except (requests.RequestException, ValueError, KeyError) as e:
+            log.debug("yeniden kontrol hatası %s: %s", h.id, e)
+        if not h.metin:
+            h.metin = eski_metin
+        h.son_basvuru = h.son_basvuru or eski_son
+        h.extra["kontrol"] = ts
+        rechecked += 1
 
     # Ayrıştır
     items: dict[str, dict] = {}
@@ -225,7 +265,29 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
                 hamlar.setdefault(pid, Ham(**prev_ham[pid]))
     items = {k: v for k, v in items.items() if keep(v, today, k in fetched)}
 
-    yayin = dedupe(list(items.values()))
+    # Süre uzatımı / iptal duyurularını asıl ilanlara işle (önceki çalıştırmalardan hatırlananlar dahil)
+    meta = dict(state.get("meta", {}))
+    hafiza_u: dict = dict(meta.get("uzatma", {}))
+    hafiza_i: dict = dict(meta.get("iptal", {}))
+    canli, iptaller, rapor = yasam.uygula(list(items.values()), today)
+    for it in canli:
+        if it.get("uzatma"):
+            hafiza_u[it["id"]] = it["uzatma"]
+        elif it["id"] in hafiza_u:
+            u = hafiza_u[it["id"]]
+            if u.get("yeni") and (not it.get("sonBasvuru") or u["yeni"] > it["sonBasvuru"]):
+                it["uzatma"] = {**u, "eski": it.get("sonBasvuru") or u.get("eski")}
+                it["sonBasvuru"] = u["yeni"]
+    for x in iptaller:
+        hafiza_i[x["id"]] = x
+    iptal_ids = set(hafiza_i)
+    canli = [it for it in canli if it["id"] not in iptal_ids]
+    sinir = (today - timedelta(days=60)).isoformat()
+    meta["uzatma"] = {k: v for k, v in hafiza_u.items() if (v.get("yeni") or "") >= sinir}
+    meta["iptal"] = {k: v for k, v in hafiza_i.items() if (v.get("tarih") or "") >= sinir}
+    log.info("Yaşam döngüsü: %s, yeniden kontrol %d", rapor, rechecked)
+
+    yayin = dedupe(canli)
     yayin.sort(key=lambda x: (x["eklenme"], x.get("yayin") or ""), reverse=True)
 
     # --- yaz ---
@@ -234,7 +296,9 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
         shutil.rmtree(data / "ilan")
     (data / "ilan").mkdir(parents=True, exist_ok=True)
     public = [{k: it.get(k) for k in PUBLIC_FIELDS} for it in yayin]
-    _write(data / "ilanlar.json", {"surum": SCHEMA_VERSION, "guncelleme": ts, "adet": len(public), "ilanlar": public})
+    aktif = sum(1 for it in yayin if not _d(it.get("sonBasvuru")) or _d(it["sonBasvuru"]) >= today)
+    _write(data / "ilanlar.json", {"surum": SCHEMA_VERSION, "guncelleme": ts, "adet": len(public), "aktif": aktif,
+                                   "ilanlar": public, "iptaller": sorted(meta["iptal"].values(), key=lambda x: x.get("tarih") or "", reverse=True)})
     for it in yayin:
         h = hamlar.get(it["id"])
         if h and h.metin:
@@ -246,7 +310,6 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
             shutil.copy(f, data / f.name)
 
     new_ids = [it["id"] for it in yayin if it["id"] not in prev and not any(a in prev for a in it.get("ayni", []))]
-    meta = dict(state.get("meta", {}))
 
     # --- bildirim ---
     sent = 0

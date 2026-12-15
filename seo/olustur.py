@@ -208,7 +208,7 @@ KPSS_SSS = [
 ]
 LANDING = [
     ("ilanlar/kpss-ilanlari.html", "KPSS ilanları", "KPSS İlanları {yil}: KPSS Puanıyla Alım Yapan Güncel İlanlar | Aday Memur",
-     "KPSS puanıyla personel alan {n} güncel kamu ilanı. Puan türü, en düşük puan, kadro yeri ve son başvuru tarihleriyle; resmî kaynaklardan her 15 dakikada güncellenir.",
+     "KPSS puanıyla personel alan {n} güncel kamu ilanı. Puan türü, en düşük puan, kadro yeri ve son başvuru tarihleriyle.",
      "<p>Bu sayfada KPSS puanıyla başvuru alınan, başvurusu devam eden kamu ilanları bulunur. Her ilanın altında hangi puan türünün (P3, P93, P94 vb.) istendiği ve varsa en düşük puan yazar. Liste Cumhurbaşkanlığı Kariyer Kapısı, ilan.gov.tr ve İŞKUR'dan otomatik derlenir.</p><p>Puanını ve öğrenim düzeyini girersen hangi ilanlara başvurabileceğini <a href='../#/uygun'>Bana Uygun</a> bölümünde şart şart görebilirsin.</p>",
      KPSS_SSS, _kpssli),
     ("ilanlar/kpss-sartsiz-alimlar.html", "KPSS şartsız kamu personel alımları", "KPSS Şartsız Kamu Personel Alımları {yil} | Aday Memur",
@@ -235,7 +235,7 @@ LANDING = [
      (), lambda i: (kalan(i.get("sonBasvuru")) is not None and 0 <= kalan(i.get("sonBasvuru")) <= 7)),
     ("ilanlar/yeni-eklenen-ilanlar.html", "Bugün ve son 3 günde eklenen kamu ilanları", "Yeni Kamu İlanları: Son 3 Günde Yayımlanan Memur Alımları | Aday Memur",
      "Son 3 günde yayımlanan {n} yeni kamu personel alımı ilanı. Memur, sözleşmeli, işçi ve akademik alımlar.",
-     "<p>Resmî kaynaklarda son 3 gün içinde yayımlanan ilanlar, en yeniden eskiye doğru sıralanır. Liste her 15 dakikada güncellenir.</p>",
+     "<p>Resmî kaynaklarda son 3 gün içinde yayımlanan ilanlar, en yeniden eskiye doğru sıralanır. Liste gün içinde düzenli olarak güncellenir.</p>",
      (), lambda i: str(i.get("eklenme") or "")[:10] >= (date.today() - timedelta(days=3)).isoformat()),
     ("ilanlar/engelli-memur-alimi.html", "Engelli memur alımı (EKPSS) ilanları", "Engelli Memur Alımı ve EKPSS İlanları {yil} | Aday Memur",
      "Engelli adaylara yönelik {n} güncel kamu ilanı: EKPSS ile memur alımları ve engelli işçi alımları.",
@@ -304,7 +304,7 @@ def ana_sayfa(site, base, aktif, yil):
             + "".join(f"<li><a href='ilan/{e(i['id'])}.html'>{e(i['baslik'])}</a> <small>{e(i.get('kurum') or '')}"
                       + (f" · son başvuru {e(tarih(i['sonBasvuru']))}" if i.get("sonBasvuru") else "") + "</small></li>" for i in son)
             + f"</ul><p><a href='ilanlar/'>Başvurusu devam eden {n} ilanın tamamı →</a></p>"
-            "<h2>Aday Memur nedir?</h2><p>Aday Memur, kamu kurumlarının personel alım ilanlarını Cumhurbaşkanlığı Kariyer Kapısı, ilan.gov.tr, İŞKUR ve ÖSYM gibi resmî kaynaklardan her 15 dakikada toplayan ücretsiz bir sitedir. "
+            "<h2>Aday Memur nedir?</h2><p>Aday Memur, kamu kurumlarının personel alım ilanlarını Cumhurbaşkanlığı Kariyer Kapısı, ilan.gov.tr, İŞKUR ve ÖSYM gibi resmî kaynaklardan düzenli olarak toplayan ücretsiz bir sitedir. "
             "Memur, sözleşmeli personel, işçi, polis ve akademik alımları KPSS puan türü, öğrenim düzeyi ve il bazında süzebilir; puanına uygun yeni ilan çıktığında e-posta ve anlık bildirim alabilirsin. "
             "Devlet memurluğuna ilk kez atananlara verilen unvanı merak ediyorsan <a href='aday-memur-nedir.html'>aday memur nedir</a> rehberine bak.</p></section>")
     if "class='seo-blok'" not in s:
@@ -380,7 +380,7 @@ def main(site, base):
         yol = f"ilanlar/{sl}.html"
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} ilanları {yil}",
             (f"Başvurusu devam eden {len(v)} {ad.lower()} ilanı: kurum, kadro yeri, KPSS şartı ve son başvuru tarihleriyle. Resmî kaynaklardan otomatik derlenir." if v else
-             f"{ad} ilanları resmî kaynaklardan her 15 dakikada taranır. Şu an açık ilan yoksa yeni ilan çıktığında bildirim almak için uygulamayı indir."), v, gez), encoding="utf-8")
+             f"{ad} ilanları resmî kaynaklardan düzenli olarak taranır. Şu an açık ilan yoksa yeni ilan çıktığında bildirim almak için uygulamayı indir."), v, gez), encoding="utf-8")
         url_listesi.append((f"{base}/{yol}", None))
     # Kurum sayfaları ("Sağlık Bakanlığı personel alımı" gibi aramalar) — en az 2 açık ilanı olan kurumlar
     kurumlar = defaultdict(list)

@@ -57,11 +57,12 @@ function uygunluk(i, p, detay) {
   return {durum: h ? "DEGIL" : b ? "KONTROL" : "UYGUN", puan: e*10 - b*3 - h*50 + (i.kadro ? Math.min(10, Math.log10(i.kadro+1)*3) : 0), g};
 }
 const profilVar = () => profil.egitim || Object.keys(profil.puanlar||{}).length || profil.bolum;
+const D_AD = {iptal:"İptal duyurusu", duzeltme:"Düzeltme duyurusu", uzatma:"Süre uzatımı duyurusu"};
 const BUGUN = () => new Date(Date.now() + 3*36e5).toISOString().slice(0,10);
 const acilmadi = i => !!i.basvuruBaslangic && i.basvuruBaslangic > BUGUN();
 const kisaT = s => new Date(s).toLocaleDateString("tr-TR", {day:"numeric", month:"short"});
 const aktifler = () => ILANLAR.filter(i => { const k = kalan(i.sonBasvuru); return k === null || k >= 0; });
-const uygunlar = () => aktifler().map(i => [i, uygunluk(i, profil)]).filter(x => x[1].durum !== "DEGIL").sort((a,b) => (a[1].durum===b[1].durum ? 0 : a[1].durum==="UYGUN" ? -1 : 1) || b[1].puan - a[1].puan);
+const uygunlar = () => aktifler().filter(i => !i.duyuru).map(i => [i, uygunluk(i, profil)]).filter(x => x[1].durum !== "DEGIL").sort((a,b) => (a[1].durum===b[1].durum ? 0 : a[1].durum==="UYGUN" ? -1 : 1) || b[1].puan - a[1].puan);
 function sayac() { const el = $("#uy-say"); if (!el) return; const n = profilVar() ? uygunlar().filter(x=>x[1].durum==="UYGUN").length : 0; el.textContent = n ? (n > 99 ? "99+" : n) : ""; }
 function toast(b, m) {
   let t = document.querySelector(".yakinda");
@@ -81,6 +82,8 @@ function kart(i, u) {
   const etk = u ? `<span class="etiket e-${u.durum}">${{UYGUN:"✓ Uygunsun",KONTROL:"Kontrol et",DEGIL:"Uygun değil"}[u.durum]}</span>` : "";
   if (acilmadi(i)) cip.unshift(`Başvuru açılışı: ${kisaT(i.basvuruBaslangic)}`);
   if (i.uzatma) cip.unshift(`Süre uzatıldı: ${kisaT(i.uzatma.yeni)}`);
+  if (i.duyurular?.length) cip.unshift([...new Set(i.duyurular.map(d => d.tip === "iptal" ? "⚠ İptal duyurusu var" : "Düzeltme duyurusu var"))].join(" · "));
+  if (i.duyuru) cip.unshift(D_AD[i.duyuru] || "Duyuru");
   return `<a class="kart ${u?.durum==="UYGUN"?"k-uygun":""}" href="#/ilan/${encodeURIComponent(i.id)}"><div class="ust1"><div class="logo">${esc(bas)}</div><div><div class="kurum">${esc(i.kurum)}</div><div class="kurum">${esc(i.iller.length ? i.iller.slice(0,3).map(x=>IL[x]).join(", ") + (i.iller.length>3?"…":"") : "Türkiye geneli")}</div></div></div>
   <div class="bas">${esc(i.baslik)}</div><div class="cipler">${cip.map(c=>`<span class="cip ${c.startsWith("Başvuru ")?"c-yakin":""}">${esc(c)}</span>`).join("")}</div>
   <div class="alt1"><span class="son ${k!==null&&k<=2?"acil":""}">${son}</span>${etk}</div></a>`;
@@ -105,7 +108,7 @@ const ilSirali = () => Object.entries(IL).sort((a,b)=>a[1].localeCompare(b[1],"t
 
 function vIlanlar() {
   const ilObj = Object.fromEntries(ilSirali());
-  $("#ana").innerHTML = `<h1>Kamu ilanları, <span class="vurgu">tek yerde.</span></h1><p class="alt">${aktifler().length} açık ilan · resmî kaynaklardan otomatik derlenir · ${GUNCEL ? "güncelleme " + new Date(GUNCEL).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}) : ""}</p>
+  $("#ana").innerHTML = `<h1>Kamu ilanları, <span class="vurgu">tek yerde.</span></h1><p class="alt">${aktifler().filter(i => !i.duyuru).length} açık ilan · resmî kaynaklardan otomatik derlenir · ${GUNCEL ? "güncelleme " + new Date(GUNCEL).toLocaleString("tr-TR",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}) : ""}</p>
   <input type="search" id="f-arama" class="ara" placeholder="Kurum, unvan, il ara…" value="${esc(filtre.arama)}"><div class="arac filtreler">
   <select id="f-tur">${secenek(TUR, filtre.tur, "Tüm kadrolar")}</select>
   <select id="f-egitim">${secenek(EG, filtre.egitim, "Tüm öğrenim")}</select>
@@ -161,19 +164,21 @@ async function vIlan(id) {
     <div><span>KPSS</span><b>${i.kpssGerekli===false ? "Şart yok" : i.kpss.length ? i.kpss.map(x=>x.min?`${x.tur} ≥ ${x.min}`:x.tur).join(", ") : "İlan metninde"}</b></div>
     <div><span>Kadro yeri</span><b>${i.iller.length ? esc(i.iller.map(x=>IL[x]).join(", ")) : "Türkiye geneli"}</b></div></div>
     ${i.unvanlar?.length ? `<p class="not"><b>Unvanlar:</b> ${esc(i.unvanlar.slice(0,12).join(", "))}${i.unvanlar.length>12?"…":""}</p>` : ""}
-    <div class="eylem"><a class="btn birincil" href="${esc(i.url)}" target="_blank" rel="noopener">${acilmadi(i) ? "Resmî ilanı aç ↗" : "Başvur · Resmî ilan ↗"}</a>
+    <div class="eylem"><a class="btn birincil" href="${esc(i.url)}" target="_blank" rel="noopener">${i.duyuru ? "Resmî duyuruyu aç ↗" : acilmadi(i) ? "Resmî ilanı aç ↗" : "Başvur · Resmî ilan ↗"}</a>
     <button class="btn ikincil ${kayitli?"secili":""}" id="kaydet" aria-pressed="${kayitli}">${kayitli ? "★ Kaydedildi" : "☆ Kaydet"}</button><button class="btn ikincil paylas-btn" id="paylas" aria-label="Paylaş" title="Paylaş">↗</button></div>
     ${i.sonBasvuru ? `<a class="takvim" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Son başvuru: " + i.baslik)}&dates=${i.sonBasvuru.replace(/-/g,"")}/${i.sonBasvuru.replace(/-/g,"")}">📅 Son başvuruyu takvime ekle</a>` : ""}</div>
     ${i.uzatma ? `<div class="panel uyari-kart uzatma"><b>Başvuru süresi uzatıldı</b><p>Son başvuru ${i.uzatma.eski ? tarih(i.uzatma.eski) + " yerine " : ""}<b>${tarih(i.uzatma.yeni)}</b> oldu.${i.uzatma.url ? ` <a href="${esc(i.uzatma.url)}" target="_blank" rel="noopener">Uzatma duyurusu ↗</a>` : ""}</p></div>` : ""}
+    ${i.duyuru ? `<div class="panel uyari-kart"><b>Bu bir ${esc((D_AD[i.duyuru] || "duyuru").toLocaleLowerCase("tr"))}</b><p>Yeni bir başvuru ilanı değildir; kurumun daha önce yayımladığı bir ilanla ilgilidir. Ayrıntılar için resmî duyuruyu oku.</p></div>` : ""}
+    ${(i.duyurular || []).map(d => `<div class="panel uyari-kart ${d.tip === "iptal" ? "iptal" : ""}"><b>${d.tip === "iptal" ? "⚠ Bu ilanla ilgili iptal duyurusu yayımlandı" : "Bu ilan için düzeltme duyurusu yayımlandı"}</b><p>${tarih(d.tarih)} tarihli duyuru${d.tip === "iptal" ? " ilanın tamamını ya da yalnızca bazı kadroları kapsayabilir" : " şartları veya kadroları değiştirmiş olabilir"}. Başvurmadan önce mutlaka oku. <a href="${esc(d.url)}" target="_blank" rel="noopener">Duyuruyu aç ↗</a></p></div>`).join("")}
     ${k !== null && k < 0 ? `<div class="panel uyari-kart iptal"><b>Başvuru süresi doldu</b><p>Bu ilanın son başvuru tarihi ${tarih(i.sonBasvuru)} idi. Kurum süreyi uzatırsa burada otomatik güncellenir.</p></div>` : ""}
     ${acilmadi(i) ? `<div class="panel acilis-kart"><div class="a-ikon">⏳</div><div class="a-metin"><b>Başvurular ${tarih(i.basvuruBaslangic)} tarihinde açılıyor</b><span>Açıldığı anda e-posta ve anlık bildirim gönderelim.</span></div><button class="btn ${takipte?"ikincil secili":"birincil"}" id="acilis">${takipte ? "✓ Haber verilecek" : "Açılınca haber ver"}</button></div>` : ""}
-    ${u ? `<div class="panel"><h2>Sana uygun mu?</h2><ul class="gerekce">${u.g.map(([s,m]) => `<li class="g-${s}"><i>${s==="E"?"✓":s==="H"?"✕":"!"}</i>${esc(m)}</li>`).join("")}</ul></div>` : `<a class="banner" href="${KULLANICI?"#/profil":"#/kayit"}"><span class="b-ikon">✓</span><div><b>Bu ilana uygun musun?</b><small>Profilini doldur, şartları seninle karşılaştıralım</small></div><em>→</em></a>`}
-    <div class="panel takip-kart"><h2>🔔 Benzer ilanlar çıkınca haber al</h2><p class="not">Seçtiğin unvanda yeni ilan yayımlandığı anda e-posta ve bildirim gelir.</p>
+    ${i.duyuru ? "" : u ? `<div class="panel"><h2>Sana uygun mu?</h2><ul class="gerekce">${u.g.map(([s,m]) => `<li class="g-${s}"><i>${s==="E"?"✓":s==="H"?"✕":"!"}</i>${esc(m)}</li>`).join("")}</ul></div>` : `<a class="banner" href="${KULLANICI?"#/profil":"#/kayit"}"><span class="b-ikon">✓</span><div><b>Bu ilana uygun musun?</b><small>Profilini doldur, şartları seninle karşılaştıralım</small></div><em>→</em></a>`}
+    ${i.duyuru ? "" : `<div class="panel takip-kart"><h2>🔔 Benzer ilanlar çıkınca haber al</h2><p class="not">Seçtiğin unvanda yeni ilan yayımlandığı anda e-posta ve bildirim gelir.</p>
      <label class="alan">Unvan<select id="t-unvan">${unv.map(x=>`<option ${tk?.unvanlar?.[0]===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
      <div class="secim"><span>Kurum</span><div class="segment" id="s-kurum"><button data-v="1" class="${tKurum?"on":""}">Yalnız bu kurum</button><button data-v="0" class="${tKurum?"":"on"}">Tümü</button></div></div>
      <div class="secim"><span>İl</span><div class="segment" id="s-il"><button data-v="1" class="${tIl?"on":""}">Profilimdeki iller</button><button data-v="0" class="${tIl?"":"on"}">Tüm Türkiye</button></div></div>
      <button class="btn ${tk?"ikincil secili":"birincil"} genis" id="t-al">${tk ? "✓ Bildirim açık · güncelle" : "🔔 Bildirim al"}</button>
-     ${tk ? `<button class="metin-btn" id="t-sil">Takibi bırak</button>` : ""}<div class="durum" id="t-durum"></div></div>
+     ${tk ? `<button class="metin-btn" id="t-sil">Takibi bırak</button>` : ""}<div class="durum" id="t-durum"></div></div>`}
     <div class="panel"><h2>İlan özeti</h2><div class="metin">${esc(detay || i.ozet || "Ayrıntılar resmî ilan metnindedir.")}</div><p class="not">Özet resmî metinden otomatik çıkarılmıştır; başvurmadan önce resmî ilanı oku.</p></div>`;
     $("#paylas").onclick = () => paylas(i.baslik, `${i.baslik}${i.sonBasvuru ? " · son başvuru " + tarih(i.sonBasvuru) : ""}\nŞartlara uygun musun, Aday Memur'da kontrol et:`, `${SITE}ilan/${encodeURIComponent(i.id)}.html`);
     $("#kaydet").onclick = () => { kayit = kayit.includes(i.id) ? kayit.filter(x => x !== i.id) : [...kayit, i.id]; yaz("am_kayit", kayit); hesapGuncelle({kayit}); ciz(detay); if (kayit.includes(i.id)) olumlu(); toast(kayit.includes(i.id) ? "Kaydedildi" : "Kayıttan çıkarıldı", kayit.includes(i.id) ? "Kayıtlı sekmesinde bulabilirsin." : ""); };
@@ -184,9 +189,9 @@ async function vIlan(id) {
       const r = await profilKaydet(); if (r.error) return toast("Kaydedilemedi", r.error.message);
       if (profil.acilis.includes(i.id)) { await hesapGuncelle({bildirim:true}); toast("Haber vereceğiz", `Başvurular ${tarih(i.basvuruBaslangic)} tarihinde açılınca e-posta ve bildirim gelecek.`); izinIste(); }
       ciz(detay); };
-    for (const [sid, f] of [["#s-kurum", v => tKurum = v], ["#s-il", v => tIl = v]])
+    if (!i.duyuru) for (const [sid, f] of [["#s-kurum", v => tKurum = v], ["#s-il", v => tIl = v]])
       $(sid).querySelectorAll("button").forEach(b => b.onclick = () => { f(b.dataset.v === "1"); $(sid).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
-    $("#t-al").onclick = async () => { if (girisGerek()) return;
+    if ($("#t-al")) $("#t-al").onclick = async () => { if (girisGerek()) return;
       const t = {id:i.id, unvanlar:[$("#t-unvan").value], kurum: tKurum ? i.kurum : "", profilIlleri: tIl};
       profil.takip = [...(profil.takip||[]).filter(x => x.id !== i.id), t];
       const r = await profilKaydet(); if (r.error) return toast("Kaydedilemedi", r.error.message);

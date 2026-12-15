@@ -84,7 +84,7 @@ def satir(i, kok):
 
 def jobposting(i, metin):
     unv = [u for u in (i.get("unvanlar") or []) if u]
-    if len(set(unv)) != 1 or len(metin) < 200 or not i.get("kurum"):
+    if i.get("duyuru") or len(set(unv)) != 1 or len(metin) < 200 or not i.get("kurum"):
         return ""
     k = kalan(i.get("sonBasvuru"))
     if k is not None and k < 0:
@@ -117,6 +117,8 @@ def ilan_sayfasi(i, metin, base):
              ("Başvuru başlangıcı", tarih(i.get("basvuruBaslangic")) if i.get("basvuruBaslangic") else None), ("Son başvuru", son),
              ("Süre uzatımı", f"{tarih((i.get('uzatma') or {}).get('eski')) or 'Önceki tarih'} → {tarih(i['uzatma']['yeni'])}" if (i.get("uzatma") or {}).get("yeni") else None)]
     govde = f"""<h1>{e(i['baslik'])}</h1><p class="kurum">{e(i.get('kurum'))} · {e(iller(i))}</p>
+{''.join(f'<div class="kutu" style="border-left:4px solid #b3261e"><b>{"⚠ Bu ilanla ilgili iptal duyurusu yayımlandı" if d.get("tip") == "iptal" else "Bu ilan için düzeltme duyurusu yayımlandı"}</b> ({e(tarih(d.get("tarih")))}). Duyuru ilanın tamamını ya da bazı kadroları kapsayabilir. <a href="{e(d.get("url"))}" rel="nofollow noopener" target="_blank">Duyuruyu aç ↗</a></div>' for d in (i.get("duyurular") or []))}
+{'<div class="kutu"><b>Bu bir duyurudur.</b> Yeni bir başvuru ilanı değildir; kurumun daha önce yayımladığı bir ilanla ilgilidir.</div>' if i.get("duyuru") else ''}
 <div class="kutu bilgi">{''.join(f'<div><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in bilgi if b)}</div>
 <p><a class="btn b1" href="{e(i.get('url'))}" rel="nofollow noopener" target="_blank">Resmî ilanı aç ↗</a>
 <a class="btn b2" href="../#/ilan/{e(i['id'])}">Uygun muyum? Kontrol et</a></p>

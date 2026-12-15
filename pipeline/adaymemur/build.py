@@ -136,7 +136,7 @@ def keep(it: dict, today: date, present: bool) -> bool:
 PUBLIC_FIELDS = [
     "id", "kaynak", "baslik", "kurum", "tur", "iller", "egitim", "kpss", "kpssGerekli", "bolumSarti",
     "bolumler", "kadro", "unvanlar", "basvuruBaslangic", "sonBasvuru", "yayin", "eklenme", "url", "logo",
-    "ozet", "detay", "kaynaklar", "uzatma",
+    "ozet", "detay", "kaynaklar", "uzatma", "duyuru", "duyurular",
 ]
 
 
@@ -268,8 +268,8 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
     # Süre uzatımı / iptal duyurularını asıl ilanlara işle (önceki çalıştırmalardan hatırlananlar dahil)
     meta = dict(state.get("meta", {}))
     hafiza_u: dict = dict(meta.get("uzatma", {}))
-    hafiza_i: dict = dict(meta.get("iptal", {}))
-    canli, iptaller, rapor = yasam.uygula(list(items.values()), today)
+    hafiza_d: dict = dict(meta.get("duyurular", {}))
+    canli, ekler, rapor = yasam.uygula(list(items.values()), today)
     for it in canli:
         if it.get("uzatma"):
             hafiza_u[it["id"]] = it["uzatma"]
@@ -278,13 +278,19 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
             if u.get("yeni") and (not it.get("sonBasvuru") or u["yeni"] > it["sonBasvuru"]):
                 it["uzatma"] = {**u, "eski": it.get("sonBasvuru") or u.get("eski")}
                 it["sonBasvuru"] = u["yeni"]
-    for x in iptaller:
-        hafiza_i[x["id"]] = x
-    iptal_ids = set(hafiza_i)
-    canli = [it for it in canli if it["id"] not in iptal_ids]
+    for e in ekler:
+        hafiza_d.setdefault(e["id"], [])
+        if not any(x["url"] == e["url"] for x in hafiza_d[e["id"]]):
+            hafiza_d[e["id"]].append({k: v for k, v in e.items() if k != "id"})
+    for it in canli:
+        if it["id"] in hafiza_d:
+            urls = {x["url"] for x in it.get("duyurular") or []}
+            it["duyurular"] = (it.get("duyurular") or []) + [x for x in hafiza_d[it["id"]] if x["url"] not in urls]
     sinir = (today - timedelta(days=60)).isoformat()
     meta["uzatma"] = {k: v for k, v in hafiza_u.items() if (v.get("yeni") or "") >= sinir}
-    meta["iptal"] = {k: v for k, v in hafiza_i.items() if (v.get("tarih") or "") >= sinir}
+    meta["duyurular"] = {k: [x for x in v if (x.get("tarih") or "") >= sinir] for k, v in hafiza_d.items()}
+    meta["duyurular"] = {k: v for k, v in meta["duyurular"].items() if v}
+    meta.pop("iptal", None)
     for satir in rapor.pop("detay"):
         log.info("  %s", satir)
     log.info("Yaşam döngüsü: %s, yeniden kontrol %d", rapor, rechecked)
@@ -300,7 +306,7 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
     public = [{k: it.get(k) for k in PUBLIC_FIELDS} for it in yayin]
     aktif = sum(1 for it in yayin if not _d(it.get("sonBasvuru")) or _d(it["sonBasvuru"]) >= today)
     _write(data / "ilanlar.json", {"surum": SCHEMA_VERSION, "guncelleme": ts, "adet": len(public), "aktif": aktif,
-                                   "ilanlar": public, "iptaller": sorted(meta["iptal"].values(), key=lambda x: x.get("tarih") or "", reverse=True)})
+                                   "ilanlar": public})
     for it in yayin:
         h = hamlar.get(it["id"])
         if h and h.metin:
@@ -311,7 +317,7 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
         for f in content_dir.glob("*.json"):
             shutil.copy(f, data / f.name)
 
-    new_ids = [it["id"] for it in yayin if it["id"] not in prev and not any(a in prev for a in it.get("ayni", []))]
+    new_ids = [it["id"] for it in yayin if it["id"] not in prev and not it.get("duyuru") and not any(a in prev for a in it.get("ayni", []))]
 
     # --- bildirim ---
     sent = 0

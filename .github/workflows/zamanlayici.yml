@@ -1,0 +1,33 @@
+# GitHub'ın zamanlanmış görevleri (cron) yoğunlukta saatlerce gecikebiliyor ya da atlanıyor.
+# Bu iş akışı "Yayın ve bildirim"i her 15 dakikada bir elle tetikler, sonra kendini yeniden başlatır.
+# Zincir koparsa saatlik cron yeniden başlatır; aynı anda yalnızca bir zamanlayıcı çalışır.
+name: Zamanlayıcı
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 * * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: zamanlayici
+  cancel-in-progress: true
+
+jobs:
+  tik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Yayını tetikle
+        run: gh api -X POST "repos/$R/actions/workflows/yayin.yml/dispatches" -f ref=main
+      - name: 15 dakika bekle
+        run: sleep 840
+      - name: Zamanlayıcıyı yeniden başlat
+        if: always()
+        run: gh api -X POST "repos/$R/actions/workflows/zamanlayici.yml/dispatches" -f ref=main

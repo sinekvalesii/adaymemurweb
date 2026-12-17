@@ -134,6 +134,7 @@ def jobposting(i, metin):
     yer = {"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "TR"}}
     if len(i.get("iller") or []) == 1:
         yer["address"]["addressRegion"] = IL.get(i["iller"][0], "")
+        yer["address"]["addressLocality"] = IL.get(i["iller"][0], "")
     d = {"@context": "https://schema.org/", "@type": "JobPosting", "title": unv[0],
          "description": "<p>" + html.escape(metin).replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>",
          "datePosted": str(i.get("yayin") or i.get("eklenme") or date.today())[:10],

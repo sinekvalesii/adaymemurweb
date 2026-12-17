@@ -110,7 +110,7 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
 <style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer></body></html>"""
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
 
 def iller(i):

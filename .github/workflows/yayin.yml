@@ -73,3 +73,10 @@ jobs:
           FCM_SA: ${{ secrets.FCM_SA }}
           SITE_URL: ${{ env.PUBLIC_URL }}
         run: python notify/bildir.py /tmp/eski.json _site/data/ilanlar.json
+      - name: Telegram kanalı
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_KANAL: ${{ vars.TELEGRAM_KANAL || '@adaymemur' }}
+          SITE_URL: ${{ env.PUBLIC_URL }}
+        run: python notify/telegram.py /tmp/eski.json _site/data/ilanlar.json

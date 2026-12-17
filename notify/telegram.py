@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
-KANAL = os.environ.get("TELEGRAM_KANAL", "@adaymemur").strip()
+KANAL = os.environ.get("TELEGRAM_KANAL", "@adaymemur_ilan").strip()
 SITE = os.environ.get("SITE_URL", "https://adaymemur.com.tr").rstrip("/")
 PLAY = "https://play.google.com/store/apps/details?id=com.selcukyus.adaymemur"
 EN_FAZLA = 15
@@ -81,6 +81,17 @@ def main(eski_yol, yeni_yol):
         print("Telegram: token yok, atlandı")
         return
     yeni = json.load(open(yeni_yol, encoding="utf-8"))["ilanlar"]
+    if os.environ.get("TELEGRAM_TANITIM"):
+        acik = [i for i in yeni if not i.get("duyuru") and (i.get("sonBasvuru") or "9999") >= (datetime.now(timezone.utc) + timedelta(hours=3)).date().isoformat()]
+        ok = gonder(
+            "📢 <b>Aday Memur | Kamu İlanları</b>\n\n"
+            "Kariyer Kapısı, ilan.gov.tr ve İŞKUR'daki kamu personel alımı ilanları tek kanalda.\n\n"
+            "🆕 Yeni ilanlar yayımlandıkça buraya düşer\n"
+            "⏰ Her sabah 09:00'da son günü gelen ilanlar\n"
+            "🎯 KPSS puanına ve öğrenimine uygun ilanları görmek için siteye bak\n\n"
+            f"Şu an <b>{len(acik)}</b> açık ilan var 👉 <a href=\"{SITE}/ilanlar/\">Tüm ilanlar</a>\n"
+            f"📲 <a href=\"{PLAY}\">Android uygulaması</a> · 🌐 <a href=\"{SITE}\">adaymemur.com.tr</a>")
+        print("Telegram tanıtım:", "gönderildi" if ok else "HATA")
     simdi = datetime.now(timezone.utc) + timedelta(hours=3)
     bugun = simdi.date().isoformat()
     aktif = [i for i in yeni if (i.get("sonBasvuru") or "9999") >= bugun and not i.get("duyuru")]

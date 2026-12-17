@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      telegram_tanitim:
+        description: "Telegram kanalına tanıtım mesajı gönder"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -77,6 +82,7 @@ jobs:
         continue-on-error: true
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_KANAL: ${{ vars.TELEGRAM_KANAL || '@adaymemur' }}
+          TELEGRAM_KANAL: ${{ vars.TELEGRAM_KANAL || '@adaymemur_ilan' }}
+          TELEGRAM_TANITIM: ${{ inputs.telegram_tanitim && '1' || '' }}
           SITE_URL: ${{ env.PUBLIC_URL }}
         run: python notify/telegram.py /tmp/eski.json _site/data/ilanlar.json

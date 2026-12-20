@@ -310,6 +310,11 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
     log.info("Ek şartlar: yaş %d, ehliyet %d, KPSS yılı %d / %d ilan",
              sum(1 for x in public if x.get("yasUst")), sum(1 for x in public if x.get("ehliyet")),
              sum(1 for x in public if x.get("kpssYil")), len(public))
+    from collections import Counter
+    log.info("  ehliyet: %s · yaş: %s · KPSS yılı: %s",
+             dict(Counter(e for x in public for e in x.get("ehliyet") or [])),
+             dict(Counter(x["yasUst"] for x in public if x.get("yasUst"))),
+             dict(Counter(y for x in public for y in x.get("kpssYil") or [])))
     aktif = sum(1 for it in yayin if not _d(it.get("sonBasvuru")) or _d(it["sonBasvuru"]) >= today)
     _write(data / "ilanlar.json", {"surum": SCHEMA_VERSION, "guncelleme": ts, "adet": len(public), "aktif": aktif,
                                    "ilanlar": public})

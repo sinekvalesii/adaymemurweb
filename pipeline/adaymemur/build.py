@@ -86,6 +86,8 @@ def to_ilan(h: Ham, prev: dict | None, ts: str) -> dict:
         "detay": bool(h.metin),
         "kaynaklar": [{"kaynak": h.kaynak, "url": h.url}],
     }
+    ek = parse.ek_sartlar(f"{h.baslik}\n{h.metin}")
+    it.update({k: ek[k] for k in ("yasUst", "yasAlt", "ehliyet", "kpssYil")})
     # Önceki çalıştırmada LLM ile iyileştirilen alanları koru (metin değişmediyse)
     if prev and prev.get("_llm") and prev.get("_metinHash") == hash_text(h.metin):
         for k, v in prev["_llm"].items():
@@ -137,6 +139,7 @@ PUBLIC_FIELDS = [
     "id", "kaynak", "baslik", "kurum", "tur", "iller", "egitim", "kpss", "kpssGerekli", "bolumSarti",
     "bolumler", "kadro", "unvanlar", "basvuruBaslangic", "sonBasvuru", "yayin", "eklenme", "url", "logo",
     "ozet", "detay", "kaynaklar", "uzatma", "duyuru", "duyurular",
+    "yasUst", "yasAlt", "ehliyet", "kpssYil",
 ]
 
 
@@ -304,13 +307,16 @@ def run(out_dir: Path, *, state_url: str | None = None, local_state: Path | None
         shutil.rmtree(data / "ilan")
     (data / "ilan").mkdir(parents=True, exist_ok=True)
     public = [{k: it.get(k) for k in PUBLIC_FIELDS} for it in yayin]
+    log.info("Ek şartlar: yaş %d, ehliyet %d, KPSS yılı %d / %d ilan",
+             sum(1 for x in public if x.get("yasUst")), sum(1 for x in public if x.get("ehliyet")),
+             sum(1 for x in public if x.get("kpssYil")), len(public))
     aktif = sum(1 for it in yayin if not _d(it.get("sonBasvuru")) or _d(it["sonBasvuru"]) >= today)
     _write(data / "ilanlar.json", {"surum": SCHEMA_VERSION, "guncelleme": ts, "adet": len(public), "aktif": aktif,
                                    "ilanlar": public})
     for it in yayin:
         h = hamlar.get(it["id"])
         if h and h.metin:
-            _write(data / "ilan" / f"{it['id']}.json", {"id": it["id"], "metin": h.metin, "guncelleme": ts})
+            _write(data / "ilan" / f"{it['id']}.json", {"id": it["id"], "metin": h.metin, "belgeler": parse.ek_sartlar(h.metin)["belgeler"], "guncelleme": ts})
     _write(data / "kaynaklar.json", {"guncelleme": ts, "kaynaklar": durum, "zenginlestirilen": enriched,
                                        "sure_s": round(time.time() - t0, 1)})
     if content_dir:

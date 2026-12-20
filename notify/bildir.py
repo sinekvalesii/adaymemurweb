@@ -44,9 +44,15 @@ def takip_eslesir(t, i, iller):
 
 
 def uygun(i, p):
+    if i.get("duyuru"):
+        return None
     takip = p.get("takip") or []
     if any(takip_eslesir(t, i, p.get("iller") or []) for t in takip):
         return "UYGUN"
+    if any(katla(k) and katla(k) in katla(i.get("kurum")) for k in p.get("kurumlar") or []):
+        return "UYGUN"
+    if p.get("dogumYili") and i.get("yasUst") and datetime.now().year - int(p["dogumYili"]) > i["yasUst"]:
+        return None
     if takip and not p.get("egitim") and not p.get("puanlar"):
         return None
     g = []
@@ -95,7 +101,7 @@ def gonder(a, eslesen, konu, baslik_html):
         satir = "".join(
             f'<tr><td style="padding:12px 0;border-bottom:1px solid #E1E5EB"><div style="font-size:13px;color:#4A505B">{i.get("kurum") or ""}</div>'
             f'<a href="{SITE}/#/ilan/{i["id"]}" style="font-size:16px;font-weight:600;color:#1B1E23;text-decoration:none">{i["baslik"]}</a>'
-            f'<div style="font-size:13px;color:#4A505B">{"✅ Uygunsun" if d == "UYGUN" else "⚠️ Şartları kontrol et"}'
+            f'<div style="font-size:13px;color:#4A505B">{"⏰ Son gün bugün" if d == "SON" else "⏰ Son başvuruya 3 gün" if d == "UC" else "✅ Uygunsun" if d == "UYGUN" else "⚠️ Şartları kontrol et"}'
             f'{" · " + str(i["kadro"]) + " kadro" if i.get("kadro") else ""}{" · Son başvuru " + i["sonBasvuru"] if i.get("sonBasvuru") else ""}</div></td></tr>'
             for i, d in eslesen[:25])
         html = (f'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1B1E23"><h2 style="margin:0 0 4px">{baslik_html}</h2>'
@@ -148,6 +154,15 @@ def main(eski_yol, yeni_yol):
         else:
             print(f"Supabase okuma hatası ({tablo}):", r.status_code, r.text[:200])
     gorulen, sayac = set(), [0, 0, 0]
+    simdi = datetime.now(timezone(timedelta(hours=3)))
+    # Hatırlatma günde bir kez: 09:00'dan sonraki ilk yayında (önceki yayın 09:00'dan önceyse)
+    try:
+        onceki = datetime.fromisoformat(json.load(open(eski_yol, encoding="utf-8")).get("guncelleme")).astimezone(timezone(timedelta(hours=3)))
+    except Exception:
+        onceki = None
+    dokuz = simdi.replace(hour=9, minute=0, second=0, microsecond=0)
+    sabah = (simdi >= dokuz and onceki is not None and onceki < dokuz) or os.environ.get("HATIRLATMA_TEST") == "1"
+    uc_gun = (simdi.date() + timedelta(days=3)).isoformat()
     for a in liste:
         anah = a.get("eposta") or (a.get("push") or {}).get("endpoint")
         if not anah or anah in gorulen:
@@ -165,6 +180,15 @@ def main(eski_yol, yeni_yol):
             sb("PATCH", f"{a['_tablo']}?id=eq.{a['id']}", json={"hosgeldin": True})
             sayac[2] += 1
             continue
+        if sabah and a.get("_tablo") == "profiller":
+            bas = profil.get("basvuru") or {}
+            izle = set(a.get("kayit") or []) | {k for k, v in bas.items() if (v or {}).get("d") == "plan"}
+            izle -= {k for k, v in bas.items() if (v or {}).get("d") in ("basvurdum", "sonuc", "kazandim", "olmadi")}
+            hat = [(i, "SON" if i["sonBasvuru"] == bugun else "UC") for i in aktif if i["id"] in izle and i.get("sonBasvuru") in (bugun, uc_gun)]
+            if hat:
+                hat.sort(key=lambda x: x[1] != "SON")
+                gonder(a, hat, f"⏰ Son başvuru yaklaşıyor: {hat[0][0]['baslik'][:60]}", "Kaydettiğin ilanlarda son başvuru yaklaşıyor")
+                sayac[2] += 1
         ac = [i for i in acilan if i["id"] in (profil.get("acilis") or []) or uygun(i, profil)]
         if ac:
             gonder(a, [(i, "UYGUN") for i in ac], f"Başvurular açıldı: {ac[0]['baslik'][:60]}", f"Takip ettiğin {len(ac)} ilanda başvurular açıldı")
@@ -175,7 +199,7 @@ def main(eski_yol, yeni_yol):
         e_ok, p_ok = gonder(a, es, f"{len(es)} yeni ilan sana uygun: {es[0][0]['baslik'][:60]}", f"Sana uygun {len(es)} yeni kamu ilanı")
         sayac[0] += e_ok
         sayac[1] += p_ok
-    print(f"E-posta: {sayac[0]}, push: {sayac[1]}, hoş geldin: {sayac[2]}")
+    print(f"E-posta: {sayac[0]}, push: {sayac[1]}, hoş geldin/hatırlatma: {sayac[2]}")
     try:
         uygulama_bildirimleri(taze, acilan)
     except Exception as e:

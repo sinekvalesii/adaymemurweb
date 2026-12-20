@@ -306,3 +306,48 @@ def ayristir(baslik: str, metin: str, kategori: str = "", yayin: date | None = N
         "basvuruBaslangic": bas,
         "sonBasvuru": son,
     }
+
+
+# ---- Ek şartlar: yaş sınırı, sürücü belgesi, KPSS yılı, istenen belgeler ----
+_YAS_UST = [
+    re.compile(r"(\d{2})\s*(?:\([^)]{1,15}\)\s*)?yaşını\s*(?:doldurmamış|bitirmemiş|tamamlamamış|geçmemiş)", re.I),
+    re.compile(r"(\d{2})\s*(?:\([^)]{1,15}\)\s*)?yaşından\s*gün\s*almamış", re.I),
+    re.compile(r"(\d{2})\s*(?:\([^)]{1,15}\)\s*)?yaşından\s*(?:büyük|gün\s*almış)\s*olmamak", re.I),
+    re.compile(r"yaş\s*sınırı\s*[:\-]?\s*(\d{2})"),
+]
+_YAS_ALT = re.compile(r"(\d{2})\s*(?:\([^)]{1,15}\)\s*)?yaşını\s*(?:doldurmuş|bitirmiş|tamamlamış)", re.I)
+_EHLIYET = re.compile(r"\b(A1|A2|B1|BE|B|C1E|C1|CE|C|D1E|D1|DE|D|F|G|M)\s*(?:sınıfı|sinifi|sınıf|tipi)?\s*(?:sürücü|surucu)\s*belgesi", re.I)
+_EHLIYET2 = re.compile(r"(?:sürücü|surucu)\s*belgesi\s*\(?\s*(A1|A2|B1|BE|B|C1E|C1|CE|C|D1E|D1|DE|D)\s*\)?", re.I)
+_KPSS_YIL = re.compile(r"(20[12]\d)\s*(?:yılı|yili)?\s*(?:kamu personel seçme sınavı|kpss)|kpss\s*[-–]?\s*(20[12]\d)", re.I)
+_BELGE_BASLIK = re.compile(r"(?:başvuruda\s*)?(?:istenen|istenilen|gerekli|istenecek|ibraz\s*edilecek)\s*belgeler", re.I)
+_MADDE = re.compile(r"^\s*(?:[-•▪●*]|\d{1,2}\s*[.)-]|[a-zçğıöşü]\s*\))\s*(.{6,180})$", re.I | re.M)
+
+
+def ek_sartlar(text: str) -> dict:
+    t = text or ""
+    yas = [int(m.group(1)) for rx in _YAS_UST for m in rx.finditer(t) if 18 < int(m.group(1)) < 70]
+    alt = [int(m.group(1)) for m in _YAS_ALT.finditer(t) if 17 < int(m.group(1)) < 60]
+    ehl = []
+    for rx in (_EHLIYET, _EHLIYET2):
+        for m in rx.finditer(t):
+            s = m.group(1).upper()
+            if s not in ehl:
+                ehl.append(s)
+    yillar = sorted({int(m.group(1) or m.group(2)) for m in _KPSS_YIL.finditer(t)})
+    belgeler: list[str] = []
+    b = _BELGE_BASLIK.search(t)
+    if b:
+        parca = t[b.end(): b.end() + 3000]
+        for m in _MADDE.finditer(parca):
+            s = re.sub(r"\s+", " ", m.group(1)).strip(" .;:")
+            if len(s) >= 6 and s not in belgeler:
+                belgeler.append(s)
+            if len(belgeler) >= 12:
+                break
+    return {
+        "yasUst": min(yas) if yas else None,
+        "yasAlt": max(alt) if alt and max(alt) > 18 else None,
+        "ehliyet": ehl[:4],
+        "kpssYil": yillar[-3:],
+        "belgeler": belgeler,
+    }

@@ -124,6 +124,20 @@ def satir(i, kok):
     return f'<li><a href="{kok}ilan/{e(i["id"])}.html">{e(i["baslik"])}</a><small>{e(alt)}</small></li>'
 
 
+JP_NEDEN = defaultdict(int)
+
+
+def jp_neden(i, metin):
+    """Bir ilana JobPosting eklenmeme nedeni (yalnızca günlük için)."""
+    unv = set(u for u in (i.get("unvanlar") or []) if u)
+    if i.get("duyuru"): return "duyuru"
+    if not i.get("kurum"): return "kurum yok"
+    if len(metin) < 200: return "metin kısa"
+    if not unv: return "unvan yok"
+    if len(unv) > 1: return "çok unvan"
+    return "süresi dolmuş"
+
+
 def jobposting(i, metin):
     unv = [u for u in (i.get("unvanlar") or []) if u]
     if i.get("duyuru") or len(set(unv)) != 1 or len(metin) < 200 or not i.get("kurum"):
@@ -420,6 +434,8 @@ def main(site, base):
         p = site / "data/ilan" / f"{i['id']}.json"
         metin = json.loads(p.read_text(encoding="utf-8")).get("metin", "") if p.exists() else ""
         s = ilan_sayfasi(i, metin, base, benzerleri(i, ilan_aktif)); jp += "JobPosting" in s
+        if i in aktif and "JobPosting" not in s:
+            JP_NEDEN[jp_neden(i, metin)] += 1
         (site / "ilan" / f"{i['id']}.html").write_text(s, encoding="utf-8")
         if i in aktif:
             url_listesi.append((f"{base}/ilan/{i['id']}.html", str(i.get("eklenme") or "")[:10]))
@@ -513,6 +529,7 @@ def main(site, base):
         "\n".join(f"<url><loc>{e(u)}</loc><lastmod>{m or bugun}</lastmod></url>" for u, m in url_listesi) + "\n</urlset>\n", encoding="utf-8")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
     print(f"SEO: {len(d['ilanlar'])} ilan sayfası ({len(aktif)} aktif, {jp} JobPosting), {len(il_say)} il, {len(tur_say)} tür, {len(LANDING)} konu, {len(ANAHTAR)} unvan, {len(kurum_link)} kurum, {len(url_listesi)} URL")
+    print("SEO: JobPosting eklenmeyen aktif ilanlar: " + ", ".join(f"{k} {v}" for k, v in sorted(JP_NEDEN.items(), key=lambda kv: -kv[1])))
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])

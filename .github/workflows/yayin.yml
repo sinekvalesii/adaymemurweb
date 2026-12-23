@@ -10,6 +10,10 @@ on:
         description: "Telegram kanalına tanıtım mesajı gönder"
         type: boolean
         default: false
+      indexnow_hepsi:
+        description: "Tüm sayfaları IndexNow ile arama motorlarına yeniden bildir"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -77,6 +81,8 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Arama motorlarına bildir (IndexNow)
         continue-on-error: true
+        env:
+          INDEXNOW_HEPSI: ${{ inputs.indexnow_hepsi && '1' || '' }}
         run: python seo/indexnow.py _site "$PUBLIC_URL" /tmp/eski-sitemap.xml "${ONCEKI_ANAHTAR:-0}"
       - name: Bildirim gönder
         env:

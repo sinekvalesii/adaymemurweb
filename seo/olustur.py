@@ -110,7 +110,7 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
 <style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
 
 def iller(i):
@@ -132,31 +132,62 @@ def jp_neden(i, metin):
     unv = set(u for u in (i.get("unvanlar") or []) if u)
     if i.get("duyuru"): return "duyuru"
     if not i.get("kurum"): return "kurum yok"
-    if len(metin) < 200: return "metin kısa"
     if not unv: return "unvan yok"
     if len(unv) > 1: return "çok unvan"
+    if len(metin) < 200: return "metin kısa, alan bilgisi yetersiz"
     return "süresi dolmuş"
+
+
+def jp_aciklama(i, metin):
+    """JobPosting açıklaması: ilan metni yeterince uzunsa o; değilse ilanın sayfada da görünen gerçek alanlarından kurulur.
+    Hiçbir alan uydurulmaz; kurum, unvan ve son başvuru dışında en az iki bilgi yoksa boş döner."""
+    if len(metin) >= 200:
+        return "<p>" + html.escape(metin).replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+    unv = next(u for u in i["unvanlar"] if u)
+    kpss = ", ".join(f"{x['tur']} en az {x['min']}" if x.get("min") else x["tur"] for x in (i.get("kpss") or []) if x.get("tur"))
+    eg = ", ".join(EG.get(x, x) for x in (i.get("egitim") or []))
+    satirlar = [("Kadro yeri", iller(i) if i.get("iller") else ""), ("Kadro türü", TUR.get(i.get("tur"), ("",))[0] if i.get("tur") in TUR and i.get("tur") != "diger" else ""),
+                ("Kadro sayısı", i.get("kadro")), ("Öğrenim şartı", eg), ("KPSS şartı", kpss or ("KPSS puanı gerekli" if i.get("kpssGerekli") else ""))]
+    satirlar = [(a, b) for a, b in satirlar if b]
+    if len(satirlar) < 2:
+        return ""
+    gir = f"{i['kurum']} {unv} alımı yapıyor." + (f" Son başvuru tarihi {tarih(i['sonBasvuru'])}." if i.get("sonBasvuru") else "")
+    ek = f"<p>{html.escape(metin or i.get('ozet') or '')}</p>" if (metin or i.get("ozet")) else ""
+    return (f"<p>{html.escape(gir)}</p><ul>" + "".join(f"<li>{html.escape(a)}: {html.escape(str(b))}</li>" for a, b in satirlar) + "</ul>" + ek
+            + "<p>Başvuru, ilanı veren kurumun resmî ilanında belirtilen yolla yapılır.</p>")
 
 
 def jobposting(i, metin):
     unv = [u for u in (i.get("unvanlar") or []) if u]
-    if i.get("duyuru") or len(set(unv)) != 1 or len(metin) < 200 or not i.get("kurum"):
+    if i.get("duyuru") or len(set(unv)) != 1 or not i.get("kurum"):
         return ""
     k = kalan(i.get("sonBasvuru"))
     if k is not None and k < 0:
         return ""
-    yer = {"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "TR"}}
-    if len(i.get("iller") or []) == 1:
-        yer["address"]["addressRegion"] = IL.get(i["iller"][0], "")
-        yer["address"]["addressLocality"] = IL.get(i["iller"][0], "")
+    if len(metin) < 200 and not i.get("sonBasvuru"):
+        return ""
+    aciklama = jp_aciklama(i, metin)
+    if not aciklama:
+        return ""
+    def yer(kod=None):
+        adr = {"@type": "PostalAddress", "addressCountry": "TR"}
+        if kod and IL.get(kod):
+            adr["addressRegion"] = IL[kod]; adr["addressLocality"] = IL[kod]
+        return {"@type": "Place", "address": adr}
+    il_ = [x for x in (i.get("iller") or []) if x in IL]
+    konum = [yer(x) for x in il_] if 1 <= len(il_) <= 10 else yer()
+    if isinstance(konum, list) and len(konum) == 1:
+        konum = konum[0]
     d = {"@context": "https://schema.org/", "@type": "JobPosting", "title": unv[0],
-         "description": "<p>" + html.escape(metin).replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>",
+         "description": aciklama,
          "datePosted": str(i.get("yayin") or i.get("eklenme") or date.today())[:10],
          "hiringOrganization": {"@type": "Organization", "name": i["kurum"]},
-         "jobLocation": yer, "directApply": False, "identifier": {"@type": "PropertyValue", "name": "Aday Memur", "value": i["id"]},
+         "jobLocation": konum, "directApply": False, "identifier": {"@type": "PropertyValue", "name": "Aday Memur", "value": i["id"]},
          "employmentType": "FULL_TIME" if i.get("tur") in ("memur", "akademik", "kolluk") else "OTHER"}
     if i.get("sonBasvuru"):
         d["validThrough"] = str(i["sonBasvuru"])[:10] + "T23:59:00+03:00"
+    if isinstance(i.get("kadro"), int) and i["kadro"] > 0:
+        d["totalJobOpenings"] = i["kadro"]
     eg = [EG_SCHEMA[x] for x in (i.get("egitim") or []) if x in EG_SCHEMA]
     if eg:
         d["educationRequirements"] = {"@type": "EducationalOccupationalCredential", "credentialCategory": eg[0]}
@@ -300,6 +331,56 @@ MEMUR_SARTLARI_SSS = [
     ("Memur olmak için yaş sınırı var mı?", "Kanuna göre 18 yaşını doldurmuş olmak gerekir. Genel bir üst yaş sınırı yoktur; bazı kurumlar (ör. polis, bekçi, uzman yardımcılığı) kendi mevzuatına göre üst yaş sınırı koyar ve bunu ilanında yazar."),
     ("Sabıka kaydı olan memur olabilir mi?", "Kanunda sayılan suçlardan mahkûmiyeti olanlar ile kasten işlenen bir suçtan bir yıl veya daha uzun hapis cezası alanlar memur olamaz. Bunların dışındaki durumlar ilanın ve kurumun değerlendirmesine bağlıdır."),
     ("Askerliğini yapmayan erkek memur olabilir mi?", "Askerlik çağına gelmiş erkek adayların askerliğini yapmış, ertelemiş ya da yedek sınıfa geçirilmiş olması gerekir. Askerlik çağına gelmemiş olanlar bu şartı karşılar."),
+]
+
+
+KADRO_TURLERI = """<h1>4/A, 4/B, 4/C ve 4/D nedir? Memur, sözleşmeli personel, geçici personel ve işçi farkı</h1>
+<p class="kurum">657 sayılı Devlet Memurları Kanunu'nun 4. maddesine göre kamu personeli türleri</p>
+<div class="kutu"><p>Kamu ilanlarında sık geçen "4/A", "4/B", "4/C" ve "4/D" ifadeleri, 657 sayılı Devlet Memurları Kanunu'nun 4. maddesindeki istihdam şekillerini gösterir. Bu madde kamu hizmetlerinin memurlar, sözleşmeli personel, geçici personel ve işçiler eliyle yürütüleceğini söyler.</p></div>
+<div class="kutu"><h2>4/A: Devlet memuru (kadrolu)</h2>
+<p>Asli ve sürekli kamu görevlerini yürüten kadrolu memurlardır. Memurluğa ilk atananlar önce <a href="aday-memur-nedir.html">aday memur</a> olur, adaylığı tamamlayınca asli memurluğa geçer. Başvuru için <a href="memur-olma-sartlari.html">memur olma şartları</a> aranır; alım çoğunlukla KPSS puanıyla yapılır.</p>
+<p><a href="ilanlar/memur-alimi.html">Güncel memur alımı ilanları</a></p></div>
+<div class="kutu"><h2>4/B: Sözleşmeli personel</h2>
+<p>Zorunlu durumlarda, özel uzmanlık isteyen ya da belirli süreli işlerde kurumların sözleşmeyle çalıştırdığı personeldir. Sözleşmeli personel işçi sayılmaz. Alımlar çoğunlukla KPSS puanıyla yapılır; şartlar ve hakların ayrıntısı ilgili mevzuatta ve ilanda yazar.</p>
+<p><a href="ilanlar/sozlesmeli-personel-alimi.html">Güncel sözleşmeli personel alımı ilanları</a></p></div>
+<div class="kutu"><h2>4/C: Geçici personel</h2>
+<p>Bir yıldan az süren ya da mevsimlik hizmetlerde çalıştırılan geçici personeldir. Geçici personel de işçi sayılmaz. Bu statüye bugün dışarıdan yeni alım çok nadir yapılır.</p></div>
+<div class="kutu"><h2>4/D: Kamu işçisi</h2>
+<p>İş Kanunu'na tabi olarak çalışan sürekli ve geçici işçilerdir. Kamu işçi alımlarında çoğunlukla KPSS şartı aranmaz; alımlar genellikle İŞKUR üzerinden yapılır ve seçim kura, sözlü ya da uygulamalı sınavla olabilir.</p>
+<p><a href="ilanlar/isci-alimi.html">Güncel işçi alımı ilanları</a> · <a href="ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a></p></div>
+<p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kesin ve güncel metin için 657 sayılı Kanun'un mevzuat.gov.tr'deki hâlini ve başvuracağın ilanı oku.</p>"""
+KADRO_TURLERI_SSS = [
+    ("4/A ile 4/B arasındaki fark nedir?", "4/A kadrolu devlet memurudur; 4/B ise kurumla sözleşme imzalayarak çalışan sözleşmeli personeldir. İkisi de işçi sayılmaz. Hakların ve çalışma koşullarının ayrıntısı her statünün kendi mevzuatında düzenlenir."),
+    ("4/D işçi memur sayılır mı?", "Hayır. 4/D kapsamındaki kamu işçileri İş Kanunu'na tabidir; memur değildir."),
+    ("Hangi kadrolar için KPSS gerekir?", "4/A memur ve 4/B sözleşmeli personel alımlarında çoğunlukla KPSS puanı istenir. 4/D işçi alımlarında genellikle KPSS aranmaz. Kesin şart her ilanın metnindedir."),
+]
+
+BASVURU_REHBERI = """<h1>Kariyer Kapısı ve e-Devlet üzerinden kamu ilanına başvuru nasıl yapılır?</h1>
+<p class="kurum">Memur ve sözleşmeli personel ilanlarına başvurmadan önce adım adım kontrol listesi</p>
+<div class="kutu"><h2>Başvurular nereden yapılır?</h2>
+<p>Kamu kurumlarının personel alımlarının büyük kısmı Cumhurbaşkanlığı İnsan Kaynakları Ofisi'nin <b>Kariyer Kapısı Kamu İşe Alım</b> sistemi üzerinden, e-Devlet ile giriş yapılarak alınır. İşçi alımları çoğunlukla İŞKUR üzerinden yapılır. Bazı kurumlar (örneğin üniversiteler) kendi sitelerinden ya da elden başvuru alabilir. <b>Doğru başvuru yolu her zaman ilanın kendi metninde yazar.</b></p></div>
+<div class="kutu"><h2>Adım adım başvuru</h2>
+<ol>
+<li><b>İlanı oku:</b> Kadro, öğrenim, bölüm, KPSS puan türü ve en düşük puan, yaş ve diğer şartları resmî ilandan kontrol et. Aday Memur'daki her ilan sayfasında resmî ilan bağlantısı var.</li>
+<li><b>e-Devlet şifreni hazırla:</b> Kariyer Kapısı başvuruları e-Devlet girişiyle yapılır.</li>
+<li><b>İlanı veren kurumun başvuru hizmetini aç:</b> e-Devlet'te "Kariyer Kapısı" ve kurumun adını aratarak o kurumun "Kamu İşe Alım" hizmetine gir. Başvuru her zaman ilanı veren kurumun hizmetinden yapılır.</li>
+<li><b>Yeni başvuru oluştur:</b> Hizmet sayfasında daha önceki başvuruların listelenir; yeni başvuru düğmesiyle adımları tamamla, istenen bilgileri ve belgeleri ekle.</li>
+<li><b>Başvuruyu son günden önce tamamla:</b> Son gün yoğunluk olabilir. Başvurunun tamamlandığını hizmet sayfasındaki listeden kontrol et.</li>
+<li><b>Sonucu takip et:</b> Sonuçlar ve sınav ya da mülakat duyuruları aynı hizmetten ve kurumun sitesinden yayımlanır; itiraz süreleri ilanda yazar.</li>
+</ol></div>
+<div class="kutu"><h2>Başvurmadan önce sık yapılan hatalar</h2>
+<ul>
+<li>KPSS puanının geçerlilik yılını ve istenen puan türünü (P3, P93, P94 vb.) kontrol etmemek.</li>
+<li>Bölüm şartı olan ilanlarda diplomadaki bölüm adının ilandaki adla uyuşup uyuşmadığına bakmamak.</li>
+<li>Aynı ilanda birden fazla kadroya başvurulamayan durumlarda birden fazla tercih yapmak.</li>
+<li>Kurumu taklit eden ya da ücret isteyen sahte başvuru sayfalarına güvenmek. Resmî başvurular ücretsizdir ve e-Devlet ya da kurumun kendi sitesi üzerinden yapılır.</li>
+</ul>
+<p><a href="ilanlar/">Güncel kamu ilanları</a> · <a href="ilanlar/son-gunu-yaklasan-ilanlar.html">Son günü yaklaşan ilanlar</a> · <a href="memur-olma-sartlari.html">Memur olma şartları</a> · <a href="kpss-taban-puanlari.html">KPSS taban puanları</a></p></div>
+<p class="not">Aday Memur başvuru almaz ve hiçbir kamu kurumuyla bağlantısı yoktur. Ekran adları ve adımlar zamanla değişebilir; başvurmadan önce resmî ilanı ve e-Devlet'teki güncel hizmeti esas al.</p>"""
+BASVURU_SSS = [
+    ("Kariyer Kapısı başvurusu ücretli mi?", "Hayır. Kamu ilanlarına başvuru ücretsizdir. Başvuru için ücret isteyen sayfalara itibar etme."),
+    ("Başvurumun alındığını nasıl anlarım?", "e-Devlet'te ilanı veren kurumun Kariyer Kapısı hizmetini açtığında yaptığın başvurular listelenir. Başvurun orada görünmüyorsa tamamlanmamış olabilir."),
+    ("Her ilana Kariyer Kapısı'ndan mı başvurulur?", "Hayır. İşçi alımları çoğunlukla İŞKUR'dan, bazı akademik ve kurum ilanları kurumun kendi sitesinden yapılır. Doğru yol ilanın metninde yazar."),
 ]
 
 
@@ -448,7 +529,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -512,6 +593,15 @@ def main(site, base):
         "Memur olma şartları nelerdir? Yaş, öğrenim, adli sicil, askerlik ve güvenlik soruşturması şartları; 657 sayılı Devlet Memurları Kanunu madde 48'e göre özet ve güncel ilanlar.",
         MEMUR_SARTLARI + sss_html(MEMUR_SARTLARI_SSS), iz=[("Memur olma şartları", "memur-olma-sartlari.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/memur-olma-sartlari.html", None))
+    for yol_, bas_, acik_, govde_, ad_ in [
+        ("4a-4b-4c-4d-nedir.html", "4/A, 4/B, 4/C, 4/D Nedir? Memur, Sözleşmeli, Geçici Personel ve İşçi Farkı | Aday Memur",
+         "4/A memur, 4/B sözleşmeli personel, 4/C geçici personel ve 4/D işçi nedir, farkları neler? 657 sayılı Kanun'un 4. maddesine göre kısa rehber ve güncel ilanlar.",
+         KADRO_TURLERI + sss_html(KADRO_TURLERI_SSS), "4/A, 4/B, 4/C, 4/D nedir?"),
+        ("kariyer-kapisi-basvuru-nasil-yapilir.html", "Kariyer Kapısı Başvuru Nasıl Yapılır? e-Devlet ile Kamu İlanına Başvuru | Aday Memur",
+         "Kariyer Kapısı ve e-Devlet üzerinden memur ve sözleşmeli personel ilanlarına adım adım başvuru, başvuru takibi ve sık yapılan hatalar.",
+         BASVURU_REHBERI + sss_html(BASVURU_SSS), "Kariyer Kapısı başvuru rehberi")]:
+        (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_, iz=[(ad_, yol_)]), encoding="utf-8")
+        url_listesi.append((f"{base}/{yol_}", None))
     try:
         tb = taban_sayfasi(site, base)
     except Exception as ex:

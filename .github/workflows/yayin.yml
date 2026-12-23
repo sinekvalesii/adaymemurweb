@@ -84,6 +84,12 @@ jobs:
         env:
           INDEXNOW_HEPSI: ${{ inputs.indexnow_hepsi && '1' || '' }}
         run: python seo/indexnow.py _site "$PUBLIC_URL" /tmp/eski-sitemap.xml "${ONCEKI_ANAHTAR:-0}"
+      - name: Google'a yeni iş ilanlarını bildir (Indexing API)
+        continue-on-error: true
+        env:
+          GOOGLE_INDEX_SA: ${{ secrets.GOOGLE_INDEX_SA }}
+          FCM_SA: ${{ secrets.FCM_SA }}
+        run: python seo/google_index.py _site "$PUBLIC_URL" /tmp/eski-sitemap.xml
       - name: Bildirim gönder
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

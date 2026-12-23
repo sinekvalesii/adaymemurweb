@@ -236,7 +236,7 @@ button.ana,a.b.ana{background:var(--ink);color:var(--paper);border-color:var(--i
 .populer{display:block;margin:10px 0;line-height:1.9;font-size:13px}.populer a{color:var(--ink2)}
 /* Ana sayfa içeriği JS ile dolarken alt bilginin kaymasını (CLS) önler */
 #ana{min-height:calc(100vh - 60px)}
-.seo-blok{max-width:980px;margin:10px auto 0;padding:0 20px;color:var(--ink2);font-size:14px}.seo-blok h2{font-size:17px;color:var(--ink);margin:18px 0 8px}.seo-blok ul{list-style:none;padding:0;margin:0;columns:2;column-gap:24px}.seo-blok li{break-inside:avoid;padding:4px 0;border-bottom:1px solid var(--line)}.seo-blok li a{color:var(--ink);text-decoration:none;font-weight:600}.seo-blok small{color:var(--ink3)}@media(max-width:640px){.seo-blok{padding:0 14px}.seo-blok ul{columns:1}}
+.seo-blok{max-width:980px;margin:10px auto 0;padding:0 20px;color:var(--ink2);font-size:14px}.seo-blok h1{font-size:20px;color:var(--ink);margin:18px 0 6px;line-height:1.3}.seo-blok h2{font-size:17px;color:var(--ink);margin:18px 0 8px}.seo-blok ul{list-style:none;padding:0;margin:0;columns:2;column-gap:24px}.seo-blok li{break-inside:avoid;padding:4px 0;border-bottom:1px solid var(--line)}.seo-blok li a{color:var(--ink);text-decoration:none;font-weight:600}.seo-blok small{color:var(--ink3)}@media(max-width:640px){.seo-blok{padding:0 14px}.seo-blok ul{columns:1}}
 
 /* panel, takvim, karşılaştırma, hazırlık */
 .t-satir{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}

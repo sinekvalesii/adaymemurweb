@@ -10,7 +10,8 @@ Kullanım: python seo/olustur.py _site https://kullanici.github.io/depo
 """
 import html, json, re, sys, unicodedata
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 IL = {"01":"Adana","02":"Adıyaman","03":"Afyonkarahisar","04":"Ağrı","05":"Amasya","06":"Ankara","07":"Antalya","08":"Artvin","09":"Aydın","10":"Balıkesir","11":"Bilecik","12":"Bingöl","13":"Bitlis","14":"Bolu","15":"Burdur","16":"Bursa","17":"Çanakkale","18":"Çankırı","19":"Çorum","20":"Denizli","21":"Diyarbakır","22":"Edirne","23":"Elazığ","24":"Erzincan","25":"Erzurum","26":"Eskişehir","27":"Gaziantep","28":"Giresun","29":"Gümüşhane","30":"Hakkari","31":"Hatay","32":"Isparta","33":"Mersin","34":"İstanbul","35":"İzmir","36":"Kars","37":"Kastamonu","38":"Kayseri","39":"Kırklareli","40":"Kırşehir","41":"Kocaeli","42":"Konya","43":"Kütahya","44":"Malatya","45":"Manisa","46":"Kahramanmaraş","47":"Mardin","48":"Muğla","49":"Muş","50":"Nevşehir","51":"Niğde","52":"Ordu","53":"Rize","54":"Sakarya","55":"Samsun","56":"Siirt","57":"Sinop","58":"Sivas","59":"Tekirdağ","60":"Tokat","61":"Trabzon","62":"Tunceli","63":"Şanlıurfa","64":"Uşak","65":"Van","66":"Yozgat","67":"Zonguldak","68":"Aksaray","69":"Bayburt","70":"Karaman","71":"Kırıkkale","72":"Batman","73":"Şırnak","74":"Bartın","75":"Ardahan","76":"Iğdır","77":"Yalova","78":"Karabük","79":"Kilis","80":"Osmaniye","81":"Düzce"}
@@ -43,6 +44,15 @@ ANAHTAR = [
     ("uzman-yardimcisi-alimi", "Uzman yardımcısı ve müfettiş yardımcısı alımı", r"uzman yardimcisi|mufettis yardimcisi|denetci yardimcisi"),
     ("belediye-personel-alimi", "Belediye personel alımı", r"belediye"),
     ("universite-personel-alimi", "Üniversite personel alımı", r"universite"),
+    ("hemsire-alimi", "Hemşire ve ebe alımı", r"hemsire|\bebe\b"),
+    ("ogretmen-alimi", "Öğretmen alımı", r"ogretmen"),
+    ("infaz-koruma-memuru-alimi", "İnfaz ve koruma memuru alımı", r"infaz"),
+    ("polis-alimi", "Polis alımı", r"\bpolis"),
+    ("jandarma-astsubay-uzman-erbas-alimi", "Jandarma, astsubay ve uzman erbaş alımı", r"jandarma|astsubay|uzman erbas|sahil guvenlik"),
+    ("adliye-personeli-alimi", "Zabıt kâtibi, mübaşir ve adliye personeli alımı", r"zabit katibi|mubasir|adliye|icra katibi|adalet bakanligi"),
+    ("psikolog-sosyal-calismaci-alimi", "Psikolog ve sosyal çalışmacı alımı", r"psikolog|sosyal calismaci|cocuk gelisimci"),
+    ("asci-garson-alimi", "Aşçı ve garson alımı", r"asci|garson|bulasik"),
+    ("bekci-alimi", "Bekçi ve çarşı-mahalle bekçisi alımı", r"bekci"),
 ]
 e = lambda s: html.escape(str(s or ""), quote=True)
 NOINDEX = '<meta name="robots" content="noindex, follow">'
@@ -114,9 +124,11 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aday Memur"><meta property="og:title" content="{e(baslik)}">
 <meta property="og:description" content="{e(aciklama)}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(base)}/og.png">
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
-<style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
+<link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
+<script>(function(){{try{{if(!/Android/i.test(navigator.userAgent)||/; wv\\)/.test(navigator.userAgent)||localStorage.getItem("am_ub"))return;var b=document.getElementById("ub"),a=document.getElementById("ub-a");a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.selcukyus.adaymemur;S.browser_fallback_url="+encodeURIComponent("{PLAY}&referrer=utm_source%3Dsite%26utm_medium%3Dbanner")+";end";b.style.display="flex";document.getElementById("ub-x").onclick=function(){{b.style.display="none";try{{localStorage.setItem("am_ub","1")}}catch(e){{}}}};}}catch(e){{}}}})();</script>
+<script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
 
 def iller(i):
@@ -200,6 +212,16 @@ def jobposting(i, metin):
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
+def ilan_basligi(i, k):
+    b = re.sub(r"\s+", " ", i["baslik"]).strip()
+    if not re.search(r"20\d\d", b) and i.get("sonBasvuru"):
+        b += " " + str(i["sonBasvuru"])[:4]
+    ek = (" – Son Başvuru " + tarih(i["sonBasvuru"])) if i.get("sonBasvuru") and (k is None or k >= 0) else ""
+    if len(b) + len(ek) > 72:
+        ek = " – Şartlar ve Başvuru" if len(b) <= 60 else ""
+    return f"{b}{ek} | Aday Memur"
+
+
 def ilan_sayfasi(i, metin, base, benzer=()):
     k = kalan(i.get("sonBasvuru"))
     son = (tarih(i["sonBasvuru"]) + (f" ({k} gün kaldı)" if k and k > 0 else " (son gün bugün)" if k == 0 else " (süresi doldu)" if k is not None and k < 0 else "")) if i.get("sonBasvuru") else "İlan metninde"
@@ -229,7 +251,7 @@ def ilan_sayfasi(i, metin, base, benzer=()):
     iz = [("Tüm ilanlar", "ilanlar/"), (f"{t_ad} alımı", f"ilanlar/{t_slug}.html"), (i["baslik"][:70], f"ilan/{i['id']}.html")]
     ozet = re.sub(r"\s+", " ", f"{i.get('kurum') or ''} {iller(i)} {i['baslik']}. Son başvuru: {son}. KPSS: {kpss}. Öğrenim: {eg}.").strip()
     # Süresi dolan ilan dizinden çıkar (Google süresi geçmiş iş ilanlarının kaldırılmasını ister); sayfa 30 gün durur, bağlantıları izlenir.
-    return sayfa(base, f"ilan/{i['id']}.html", f"{i['baslik']} | Aday Memur", ozet[:158], govde, NOINDEX if (k is not None and k < 0) else jobposting(i, metin), iz)
+    return sayfa(base, f"ilan/{i['id']}.html", ilan_basligi(i, k), ozet[:158], govde, NOINDEX if (k is not None and k < 0) else jobposting(i, metin), iz)
 
 
 def ilgili_html(i):
@@ -514,13 +536,18 @@ def ana_sayfa(site, base, aktif, yil):
     s = re.sub(r'<meta name="description" content="[^"]*">',
                f'<meta name="description" content="Güncel memur ilanları ve KPSS ilanları: başvurusu devam eden {n} kamu personel alımı resmî kaynaklardan. KPSS puanına göre filtre, sana uygun ilanlar ve yeni ilan bildirimi. Ücretsiz.">', s, count=1)
     son = sorted(aktif, key=lambda i: (str(i.get("eklenme") or ""), str(i.get("yayin") or "")), reverse=True)[:25]
-    blok = ("<section class='seo-blok' aria-label='Son eklenen ilanlar'><h2>Son eklenen memur ve KPSS ilanları</h2><ul>"
+    aylar_ = "".join(f" · <a href='{y}'>{e(a)} memur alımları ({n})</a>" for a, y, n in BAG.get("aylar", []))
+    blok = (f"<section class='seo-blok' aria-label='Son eklenen ilanlar'><h1>Güncel memur ilanları ve KPSS ilanları {yil}</h1>"
+            f"<p>Başvurusu devam eden {n} kamu personel alımı ilanı; Kariyer Kapısı, ilan.gov.tr, İŞKUR ve ÖSYM kaynaklarından her 15 dakikada bir güncellenir.{aylar_}</p>"
+            "<h2>Son eklenen memur ve KPSS ilanları</h2><ul>"
             + "".join(f"<li><a href='ilan/{e(i['id'])}.html'>{e(i['baslik'])}</a> <small>{e(i.get('kurum') or '')}"
                       + (f" · son başvuru {e(tarih(i['sonBasvuru']))}" if i.get("sonBasvuru") else "") + "</small></li>" for i in son)
             + f"</ul><p><a href='ilanlar/'>Başvurusu devam eden {n} ilanın tamamı →</a></p>"
             "<h2>Aday Memur nedir?</h2><p>Aday Memur, kamu kurumlarının personel alım ilanlarını Cumhurbaşkanlığı Kariyer Kapısı, ilan.gov.tr, İŞKUR ve ÖSYM gibi resmî kaynaklardan düzenli olarak toplayan ücretsiz bir sitedir. "
             "Memur, sözleşmeli personel, işçi, polis ve akademik alımları KPSS puan türü, öğrenim düzeyi ve il bazında süzebilir; puanına uygun yeni ilan çıktığında e-posta ve anlık bildirim alabilirsin. "
             "Devlet memurluğuna ilk kez atananlara verilen unvanı merak ediyorsan <a href='aday-memur-nedir.html'>aday memur nedir</a> rehberine bak.</p></section>")
+    if "rss.xml" not in s:
+        s = s.replace("</head>", f'<link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{base}/rss.xml">\n</head>', 1)
     if "class='seo-blok'" not in s:
         s = s.replace("<footer>", blok + "\n<footer>", 1)
     p.write_text(s, encoding="utf-8")
@@ -607,6 +634,37 @@ def main(site, base):
             (f"Başvurusu devam eden {len(v)} {ad.lower()} ilanı: kurum, kadro yeri, KPSS şartı ve son başvuru tarihleriyle. Resmî kaynaklardan otomatik derlenir." if v else
              f"{ad} ilanları resmî kaynaklardan düzenli olarak taranır. Şu an açık ilan yoksa yeni ilan çıktığında bildirim almak için uygulamayı indir."), v, gez), encoding="utf-8")
         if v: url_listesi.append((f"{base}/{yol}", son(v)))
+    # Aylık arşiv ("Aralık 2026 memur alımları" gibi aramalar): bu ay ve geçen ay yayımlanan ilanlar
+    bugun_ = date.today()
+    aylar = [(bugun_.year, bugun_.month), ((bugun_.year if bugun_.month > 1 else bugun_.year - 1), (bugun_.month - 1 or 12))]
+    ay_link = []
+    for yy, aa in aylar:
+        onek = f"{yy}-{aa:02d}"
+        v = [i for i in ilan_aktif if str(i.get("yayin") or i.get("eklenme") or "")[:7] == onek]
+        v.sort(key=lambda i: str(i.get("yayin") or i.get("eklenme") or ""), reverse=True)
+        ad = f"{AY[aa]} {yy}"
+        yol = f"ilanlar/{slug(AY[aa])}-{yy}-memur-alimlari.html"
+        (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} memur alımları ve kamu personel ilanları",
+            f"{ad} içinde yayımlanan ve başvurusu devam eden {len(v)} kamu ilanı: memur, sözleşmeli personel, işçi ve akademik alımlar; KPSS şartları ve son başvuru tarihleri.",
+            v, gez, baslik=f"{ad} Memur Alımları: {len(v)} Güncel Kamu Personel İlanı | Aday Memur"), encoding="utf-8")
+        if v:
+            url_listesi.append((f"{base}/{yol}", son(v))); ay_link.append((ad, yol, len(v)))
+    BAG["aylar"] = ay_link
+    # RSS: son 50 ilan (okuyucular, toplayıcılar ve Telegram/Feedly gibi araçlar için)
+    rss_ilan = sorted(ilan_aktif, key=lambda i: str(i.get("eklenme") or ""), reverse=True)[:50]
+    def rfc(x):
+        try:
+            d_ = datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+            if d_.tzinfo is None: d_ = d_.replace(tzinfo=timezone.utc)
+            return format_datetime(d_)
+        except Exception:
+            return format_datetime(datetime.now(timezone.utc))
+    (site / "rss.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        f"<title>Aday Memur – Güncel memur ve KPSS ilanları</title><link>{base}/</link><description>Resmî kaynaklardan derlenen güncel kamu personel alımı ilanları</description><language>tr</language>"
+        f'<atom:link href="{base}/rss.xml" rel="self" type="application/rss+xml"/>' + "".join(
+        f"<item><title>{e(i['baslik'])}</title><link>{base}/ilan/{e(i['id'])}.html</link><guid isPermaLink=\"true\">{base}/ilan/{e(i['id'])}.html</guid>"
+        f"<pubDate>{rfc(i.get('eklenme'))}</pubDate><description>{e((i.get('kurum') or '') + ' · ' + iller(i) + (' · Son başvuru ' + tarih(i['sonBasvuru']) if i.get('sonBasvuru') else ''))}</description></item>"
+        for i in rss_ilan) + "</channel></rss>\n", encoding="utf-8")
     # Kurum sayfaları ("Sağlık Bakanlığı personel alımı" gibi aramalar) — en az 2 açık ilanı olan kurumlar
     kurumlar = defaultdict(list)
     for i in ilan_aktif:
@@ -623,6 +681,8 @@ def main(site, base):
         url_listesi.append((f"{base}/{yol}", son(v))); kurum_link.append((ad, yol, len(v)))
     # Tüm ilanlar sayfasına unvan ve kurum dizini ekle
     dizin = ("<div class='kutu'><b>Kuruma göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in kurum_link) + "</div></div>") if kurum_link else ""
+    if ay_link:
+        dizin += "<div class='kutu'><b>Aya göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in ay_link) + "</div></div>"
     idx = site / "ilanlar/index.html"
     idx.write_text(idx.read_text(encoding="utf-8").replace("<ul class='l'>", dizin + "<ul class='l'>", 1), encoding="utf-8")
     # Rehber ve takvim sayfaları

@@ -70,6 +70,13 @@ jobs:
         run: python -m adaymemur --out ../_site --content ../content
       - name: Site dosyaları
         run: cp -r site/. _site/ && touch _site/.nojekyll
+      - name: Android App Links (assetlinks.json)
+        if: ${{ vars.ANDROID_SHA256 != '' }}
+        env:
+          SHA: ${{ vars.ANDROID_SHA256 }}
+        run: |
+          mkdir -p _site/.well-known
+          python3 -c "import json,os;print(json.dumps([{'relation':['delegate_permission/common.handle_all_urls'],'target':{'namespace':'android_app','package_name':'com.selcukyus.adaymemur','sha256_cert_fingerprints':[x.strip().upper() for x in os.environ['SHA'].split(',') if x.strip()]}}]))" > _site/.well-known/assetlinks.json
       - name: Arama motoru sayfaları
         continue-on-error: true
         run: python seo/olustur.py _site "$PUBLIC_URL"

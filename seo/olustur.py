@@ -45,6 +45,12 @@ ANAHTAR = [
     ("universite-personel-alimi", "Üniversite personel alımı", r"universite"),
 ]
 e = lambda s: html.escape(str(s or ""), quote=True)
+NOINDEX = '<meta name="robots" content="noindex, follow">'
+# İlan sayfalarından il, kurum ve tür sayfalarına iç bağlantı için (main() doldurur)
+BAG = {"il": set(), "kurum": {}}
+# Rehber sayfalarının içeriğinin son değiştiği gün (site haritasında lastmod; her yayında bugünün tarihi verilmez)
+REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-15", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
+                "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23"}
 
 
 def slug(s):
@@ -213,6 +219,7 @@ def ilan_sayfasi(i, metin, base, benzer=()):
 {f'<div class="kutu"><h2>Unvanlar</h2><p>{e(", ".join(unv[:40]))}{"…" if len(unv) > 40 else ""}</p></div>' if unv else ''}
 <div class="kutu"><h2>İlan özeti</h2><div class="metin">{e(metin or i.get('ozet') or 'Ayrıntılar resmî ilan metnindedir.')}</div>
 <p class="not">Özet resmî metinden otomatik çıkarılmıştır ve hata içerebilir. Başvurmadan önce şartları kurumun resmî ilanından doğrula.</p></div>
+{ilgili_html(i)}
 <div class="kutu"><b>Bu tür ilanları kaçırma.</b> KPSS puanına ve öğrenimine uygun yeni ilanlar çıktığında bildirim al.<br>
 <a class="btn b1" href="{PLAY}">Google Play'den indir</a> <a class="btn b2" href="../#/kayit">Sitede ücretsiz hesap aç</a></div>
 {f'<div class="kutu"><h2>Benzer güncel ilanlar</h2><ul class="l">{"".join(satir(x, "../") for x in benzer)}</ul></div>' if benzer else ''}"""
@@ -221,7 +228,27 @@ def ilan_sayfasi(i, metin, base, benzer=()):
     t_ad, t_slug = TUR.get(i.get("tur") or "diger", TUR["diger"])
     iz = [("Tüm ilanlar", "ilanlar/"), (f"{t_ad} alımı", f"ilanlar/{t_slug}.html"), (i["baslik"][:70], f"ilan/{i['id']}.html")]
     ozet = re.sub(r"\s+", " ", f"{i.get('kurum') or ''} {iller(i)} {i['baslik']}. Son başvuru: {son}. KPSS: {kpss}. Öğrenim: {eg}.").strip()
-    return sayfa(base, f"ilan/{i['id']}.html", f"{i['baslik']} | Aday Memur", ozet[:158], govde, jobposting(i, metin), iz)
+    # Süresi dolan ilan dizinden çıkar (Google süresi geçmiş iş ilanlarının kaldırılmasını ister); sayfa 30 gün durur, bağlantıları izlenir.
+    return sayfa(base, f"ilan/{i['id']}.html", f"{i['baslik']} | Aday Memur", ozet[:158], govde, NOINDEX if (k is not None and k < 0) else jobposting(i, metin), iz)
+
+
+def ilgili_html(i):
+    """İlanın il, kurum, kadro türü ve öğrenim sayfalarına bağlantılar (yalnızca var olan sayfalar)."""
+    l = []
+    t = i.get("tur") or "diger"
+    if t in TUR and t in BAG.get("tur", ()):
+        l.append((f"../ilanlar/{TUR[t][1]}.html", f"{TUR[t][0]} alımı ilanları"))
+    for x in (i.get("iller") or [])[:6]:
+        if x in BAG["il"] and x in IL:
+            l.append((f"../ilanlar/{slug(IL[x])}-memur-alimi.html", f"{IL[x]} memur alımı"))
+    ky = BAG["kurum"].get((i.get("kurum") or "").strip())
+    if ky:
+        l.append((f"../{ky}", f"{i['kurum']} ilanları"))
+    for x in (i.get("egitim") or []):
+        y = {"ortaogretim": "lise-mezunu-memur-alimi", "onlisans": "onlisans-mezunu-memur-alimi", "lisans": "lisans-mezunu-memur-alimi"}.get(x)
+        if y and BAG.get("egitim_" + x):
+            l.append((f"../ilanlar/{y}.html", f"{EG[x]} mezunu alımları"))
+    return ("<div class='kutu'><h2>Bu ilanla ilgili</h2><div class='etiket'>" + "".join(f"<a href='{a}'>{e(b)}</a>" for a, b in dict.fromkeys(l)) + "</div></div>") if l else ""
 
 
 def sss_html(sss):
@@ -234,7 +261,8 @@ def liste_sayfasi(base, yol, h1, aciklama, ilanlar, gezinti, giris="", sss=(), b
     govde = f"<h1>{e(h1)}</h1><p class='kurum'>{e(aciklama)}</p>{giris}{gezinti}<ul class='l'>{''.join(satir(i, kok) for i in ilanlar)}</ul>{sss_html(sss)}" if ilanlar else \
         f"<h1>{e(h1)}</h1><p>Şu an bu başlıkta başvurusu açık ilan yok. Yeni ilan çıkınca haber almak için <a href='{PLAY}'>uygulamayı indir</a> ya da <a href='{kok}ilanlar/'>tüm güncel ilanlara</a> bak.</p>{giris}{gezinti}{sss_html(sss)}"
     iz = [("Tüm ilanlar", "ilanlar/")] + ([(h1, yol)] if yol != "ilanlar/" else [])
-    return sayfa(base, yol, baslik or f"{h1} | Aday Memur", aciklama[:158], govde, iz=iz)
+    # Açık ilanı olmayan liste sayfası boş/ince içerik sayılır: dizine eklenmez ama bağlantıları izlenir.
+    return sayfa(base, yol, baslik or f"{h1} | Aday Memur", aciklama[:158], govde, "" if ilanlar else NOINDEX, iz=iz)
 
 
 # Arama hacmi yüksek konu sayfaları: (yol, h1, sayfa başlığı, açıklama, giriş metni, SSS, süzgeç)
@@ -443,6 +471,9 @@ def taban_sayfasi(site, base):
                  govde, iz=[("KPSS taban puanları", "kpss-taban-puanlari.html")])
 
 
+TAKVIM_TARIH = [None]
+
+
 def takvim_sayfasi(site, base):
     p = site / "data/takvim.json"
     if not p.exists():
@@ -450,6 +481,7 @@ def takvim_sayfasi(site, base):
     if not p.exists():
         return None
     t = json.loads(p.read_text(encoding="utf-8"))
+    TAKVIM_TARIH[0] = str(t.get("guncelleme") or "")[:10] or None
     bugun = date.today().isoformat()
     og = [o for o in t.get("ogeler", []) if (o.get("bitis") or o.get("tarih") or "") >= bugun]
     yillar = sorted({str(o.get("tarih", ""))[:4] for o in og if o.get("tarih")}) or [str(date.today().year)]
@@ -507,10 +539,19 @@ def main(site, base):
     aktif = [i for i in d["ilanlar"] if (kalan(i.get("sonBasvuru")) is None or kalan(i.get("sonBasvuru")) >= 0)]
     yil = date.today().year
     (site / "ilan").mkdir(exist_ok=True); (site / "ilanlar").mkdir(exist_ok=True)
-    url_listesi = [(f"{base}/", None), (f"{base}/ilanlar/", None)]
+    son = lambda v: max((str(i.get("eklenme") or "")[:10] for i in v), default="") or None
+    url_listesi = [(f"{base}/", son(aktif)), (f"{base}/ilanlar/", son(aktif))]
     jp = 0
     ilan_aktif = [i for i in aktif if not i.get("duyuru")]
-    # Süresi dolan ilanların sayfaları da 30 gün kalır (sitemap'e girmez); aranırsa benzer güncel ilanlara yönlendirir.
+    BAG["il"] = {x for i in aktif for x in (i.get("iller") or [])}
+    BAG["tur"] = {i.get("tur") or "diger" for i in aktif}
+    for x in ("ortaogretim", "onlisans", "lisans"):
+        BAG["egitim_" + x] = any(x in (i.get("egitim") or []) for i in ilan_aktif)
+    _k = defaultdict(int)
+    for i in ilan_aktif:
+        if i.get("kurum"): _k[i["kurum"].strip()] += 1
+    BAG["kurum"] = {a: f"kurum/{slug(a)[:80]}.html" for a, n in _k.items() if n >= 2 and slug(a)}
+    # Süresi dolan ilanların sayfaları da 30 gün kalır (sitemap'e girmez, noindex); aranırsa benzer güncel ilanlara yönlendirir.
     for i in d["ilanlar"]:
         p = site / "data/ilan" / f"{i['id']}.json"
         metin = json.loads(p.read_text(encoding="utf-8")).get("metin", "") if p.exists() else ""
@@ -542,13 +583,13 @@ def main(site, base):
         ad = IL[k]; yol = f"ilanlar/{slug(ad)}-memur-alimi.html"
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} memur ve personel alımı ilanları {yil}",
             f"{ad} kadrolu {len(v)} güncel kamu ilanı: memur, sözleşmeli, işçi alımları. KPSS şartları, son başvuru tarihleri ve resmî ilan bağlantıları.", v, gez), encoding="utf-8")
-        url_listesi.append((f"{base}/{yol}", None))
+        if v: url_listesi.append((f"{base}/{yol}", son(v)))
     for t, v in tur_say.items():
         if t not in TUR: continue
         ad, s = TUR[t]; yol = f"ilanlar/{s}.html"
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} alımı ilanları {yil}",
             f"Başvurusu devam eden {len(v)} {ad.lower()} alımı ilanı. KPSS puan şartları, kadro yerleri ve son başvuru tarihleri.", v, gez), encoding="utf-8")
-        url_listesi.append((f"{base}/{yol}", None))
+        if v: url_listesi.append((f"{base}/{yol}", son(v)))
     # Konu sayfaları (KPSS ilanları, KPSS şartsız, öğrenim düzeyi, son gün, yeni, engelli) — her zaman üretilir
     for yol, h1, bas, acik, giris, sss, suz in LANDING:
         v = [i for i in ilan_aktif if suz(i)]
@@ -556,7 +597,7 @@ def main(site, base):
             v.sort(key=lambda i: str(i.get("sonBasvuru")))
         (site / yol).write_text(liste_sayfasi(base, yol, f"{h1} {yil}" if "{yil}" in bas else h1, acik.format(n=len(v), yil=yil), v, gez,
             giris=giris, sss=sss, baslik=bas.format(yil=yil)), encoding="utf-8")
-        url_listesi.append((f"{base}/{yol}", None))
+        if v: url_listesi.append((f"{base}/{yol}", son(v)))
     # Unvan / alan sayfaları (her zaman üretilir; ana sayfadaki "popüler aramalar" bağlantıları bunlara gider)
     for sl, ad, rx in ANAHTAR:
         r_ = re.compile(rx)
@@ -565,7 +606,7 @@ def main(site, base):
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} ilanları {yil}",
             (f"Başvurusu devam eden {len(v)} {ad.lower()} ilanı: kurum, kadro yeri, KPSS şartı ve son başvuru tarihleriyle. Resmî kaynaklardan otomatik derlenir." if v else
              f"{ad} ilanları resmî kaynaklardan düzenli olarak taranır. Şu an açık ilan yoksa yeni ilan çıktığında bildirim almak için uygulamayı indir."), v, gez), encoding="utf-8")
-        url_listesi.append((f"{base}/{yol}", None))
+        if v: url_listesi.append((f"{base}/{yol}", son(v)))
     # Kurum sayfaları ("Sağlık Bakanlığı personel alımı" gibi aramalar) — en az 2 açık ilanı olan kurumlar
     kurumlar = defaultdict(list)
     for i in ilan_aktif:
@@ -579,20 +620,20 @@ def main(site, base):
         yol = f"kurum/{slug(ad)[:80]}.html"
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} personel alımı ilanları {yil}",
             f"{ad} tarafından yayımlanan ve başvurusu devam eden {len(v)} ilan: kadrolar, KPSS şartları ve son başvuru tarihleri.", v, gez), encoding="utf-8")
-        url_listesi.append((f"{base}/{yol}", None)); kurum_link.append((ad, yol, len(v)))
+        url_listesi.append((f"{base}/{yol}", son(v))); kurum_link.append((ad, yol, len(v)))
     # Tüm ilanlar sayfasına unvan ve kurum dizini ekle
-    dizin = ("<div class='kutu'><b>Kuruma göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in kurum_link[:40]) + "</div></div>") if kurum_link else ""
+    dizin = ("<div class='kutu'><b>Kuruma göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in kurum_link) + "</div></div>") if kurum_link else ""
     idx = site / "ilanlar/index.html"
     idx.write_text(idx.read_text(encoding="utf-8").replace("<ul class='l'>", dizin + "<ul class='l'>", 1), encoding="utf-8")
     # Rehber ve takvim sayfaları
     (site / "aday-memur-nedir.html").write_text(sayfa(base, "aday-memur-nedir.html", "Aday Memur Nedir? Adaylık Süresi, Eğitimler ve Asalet Tasdiki | Aday Memur",
         "Aday memur kime denir, adaylık süresi ne kadar, asli memurluğa nasıl atanılır? 657 sayılı Devlet Memurları Kanunu'na göre kısa rehber ve güncel memur ilanları.",
         ADAY_MEMUR, iz=[("Aday memur nedir?", "aday-memur-nedir.html")]), encoding="utf-8")
-    url_listesi.append((f"{base}/aday-memur-nedir.html", None))
+    url_listesi.append((f"{base}/aday-memur-nedir.html", REHBER_TARIH["aday-memur-nedir.html"]))
     (site / "memur-olma-sartlari.html").write_text(sayfa(base, "memur-olma-sartlari.html", "Memur Olma Şartları: 657 Sayılı Kanun'a Göre Genel ve Özel Şartlar | Aday Memur",
         "Memur olma şartları nelerdir? Yaş, öğrenim, adli sicil, askerlik ve güvenlik soruşturması şartları; 657 sayılı Devlet Memurları Kanunu madde 48'e göre özet ve güncel ilanlar.",
         MEMUR_SARTLARI + sss_html(MEMUR_SARTLARI_SSS), iz=[("Memur olma şartları", "memur-olma-sartlari.html")]), encoding="utf-8")
-    url_listesi.append((f"{base}/memur-olma-sartlari.html", None))
+    url_listesi.append((f"{base}/memur-olma-sartlari.html", REHBER_TARIH["memur-olma-sartlari.html"]))
     for yol_, bas_, acik_, govde_, ad_ in [
         ("4a-4b-4c-4d-nedir.html", "4/A, 4/B, 4/C, 4/D Nedir? Memur, Sözleşmeli, Geçici Personel ve İşçi Farkı | Aday Memur",
          "4/A memur, 4/B sözleşmeli personel, 4/C geçici personel ve 4/D işçi nedir, farkları neler? 657 sayılı Kanun'un 4. maddesine göre kısa rehber ve güncel ilanlar.",
@@ -601,24 +642,26 @@ def main(site, base):
          "Kariyer Kapısı ve e-Devlet üzerinden memur ve sözleşmeli personel ilanlarına adım adım başvuru, başvuru takibi ve sık yapılan hatalar.",
          BASVURU_REHBERI + sss_html(BASVURU_SSS), "Kariyer Kapısı başvuru rehberi")]:
         (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_, iz=[(ad_, yol_)]), encoding="utf-8")
-        url_listesi.append((f"{base}/{yol_}", None))
+        url_listesi.append((f"{base}/{yol_}", REHBER_TARIH.get(yol_)))
     try:
         tb = taban_sayfasi(site, base)
     except Exception as ex:
         tb = None; print(f"SEO: taban puanları sayfası üretilemedi ({ex})")
     if tb:
         (site / "kpss-taban-puanlari.html").write_text(tb, encoding="utf-8")
-        url_listesi.append((f"{base}/kpss-taban-puanlari.html", None))
+        url_listesi.append((f"{base}/kpss-taban-puanlari.html", "2026-12-23"))
     tk = takvim_sayfasi(site, base)
     if tk:
         (site / "kpss-takvimi.html").write_text(tk, encoding="utf-8")
-        url_listesi.append((f"{base}/kpss-takvimi.html", None))
+        url_listesi.append((f"{base}/kpss-takvimi.html", TAKVIM_TARIH[0]))
     ana_sayfa(site, base, aktif, yil)
     bugun = date.today().isoformat()
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "\n".join(f"<url><loc>{e(u)}</loc><lastmod>{m or bugun}</lastmod></url>" for u, m in url_listesi) + "\n</urlset>\n", encoding="utf-8")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
     print(f"SEO: {len(d['ilanlar'])} ilan sayfası ({len(aktif)} aktif, {jp} JobPosting), {len(il_say)} il, {len(tur_say)} tür, {len(LANDING)} konu, {len(ANAHTAR)} unvan, {len(kurum_link)} kurum, {len(url_listesi)} URL")
+    bos = sum(1 for f in list((site / "ilanlar").glob("*.html")) + list((site / "kurum").glob("*.html")) if NOINDEX in f.read_text(encoding="utf-8"))
+    print(f"SEO: noindex: süresi dolmuş {len(d['ilanlar']) - len(aktif)} ilan sayfası, açık ilanı olmayan {bos} liste sayfası")
     print("SEO: JobPosting eklenmeyen aktif ilanlar: " + ", ".join(f"{k} {v}" for k, v in sorted(JP_NEDEN.items(), key=lambda kv: -kv[1])))
 
 if __name__ == "__main__":

@@ -53,6 +53,12 @@ jobs:
           grep PUBLIC_URL "$GITHUB_ENV"
       - name: Önceki ilan listesi
         run: curl -sfL "$SITE_URL/data/ilanlar.json" -o /tmp/eski.json || echo '{}' > /tmp/eski.json
+      - name: Önceki sitemap (IndexNow)
+        continue-on-error: true
+        run: |
+          curl -sfL -m 20 "$PUBLIC_URL/sitemap.xml" -o /tmp/eski-sitemap.xml || : > /tmp/eski-sitemap.xml
+          K=$(ls site | grep -E '^[0-9a-f]{32}\.txt$' | head -1)
+          if [ -n "$K" ] && curl -sfL -m 20 -o /dev/null "$PUBLIC_URL/$K"; then echo "ONCEKI_ANAHTAR=1" >> "$GITHUB_ENV"; else echo "ONCEKI_ANAHTAR=0" >> "$GITHUB_ENV"; fi
       - name: İlanları topla
         working-directory: pipeline
         env:
@@ -69,6 +75,9 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Arama motorlarına bildir (IndexNow)
+        continue-on-error: true
+        run: python seo/indexnow.py _site "$PUBLIC_URL" /tmp/eski-sitemap.xml "${ONCEKI_ANAHTAR:-0}"
       - name: Bildirim gönder
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

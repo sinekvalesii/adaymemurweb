@@ -1,0 +1,50 @@
+"""IndexNow: yeni ve değişen sayfaları Bing, Yandex ve diğer IndexNow arama motorlarına bildirir.
+
+Anahtar dosyası site/<anahtar>.txt olarak yayınlanır (herkese açık olması gerekir, gizli değildir).
+Önceki yayında anahtar dosyası yoksa sitemap'teki tüm adresler, varsa yalnızca yeni adresler
+ve (yeni adres varsa) sık değişen liste sayfaları gönderilir.
+Kullanım: python seo/indexnow.py _site https://adaymemur.com.tr /tmp/eski-sitemap.xml <onceki_anahtar_var:0|1>
+"""
+import json, re, sys
+from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+
+SIK = ("/", "/ilanlar/", "/ilanlar/yeni-eklenen-ilanlar.html", "/ilanlar/son-gunu-yaklasan-ilanlar.html")
+
+
+def locs(p):
+    try:
+        return re.findall(r"<loc>([^<]+)</loc>", Path(p).read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def main(site, base, eski, onceki_anahtar):
+    site = Path(site); base = base.rstrip("/")
+    anahtarlar = [p for p in site.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}", p.stem) and p.read_text().strip() == p.stem]
+    if not anahtarlar:
+        print("IndexNow: anahtar dosyası yok"); return
+    key = anahtarlar[0].stem
+    yeni = locs(site / "sitemap.xml")
+    if onceki_anahtar == "1":
+        once = set(locs(eski))
+        farkli = [u for u in yeni if u not in once]
+        # Liste sayfaları yalnızca yeni ilan geldiğinde eklenir; her 15 dakikada boşuna bildirim yapılmaz.
+        gonder = list(dict.fromkeys(farkli + [base + y for y in SIK])) if farkli else []
+    else:
+        gonder = yeni
+    gonder = [u for u in gonder if u.startswith(base + "/")][:10000]
+    if not gonder:
+        print("IndexNow: gönderilecek adres yok"); return
+    govde = {"host": urlparse(base).hostname, "key": key, "keyLocation": f"{base}/{key}.txt", "urlList": gonder}
+    try:
+        r = urlopen(Request("https://api.indexnow.org/indexnow", data=json.dumps(govde).encode(),
+                            headers={"Content-Type": "application/json; charset=utf-8"}), timeout=30)
+        print(f"IndexNow: {len(gonder)} adres gönderildi, yanıt {r.status}")
+    except Exception as ex:
+        print(f"IndexNow: gönderilemedi ({ex})")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:5])

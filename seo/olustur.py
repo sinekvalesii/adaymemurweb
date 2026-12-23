@@ -110,7 +110,7 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
 <style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
 
 def iller(i):
@@ -258,8 +258,94 @@ ADAY_MEMUR = """<h1>Aday memur nedir? Adaylık süresi, eğitimler ve asli memur
 <p>Adaylık süresi içinde eğitimlerde başarılı olan ve olumlu sicil alan aday memurun asli memurluğa atanmasına <b>asalet tasdiki</b> denir. Eğitimlerde başarısız olanlarla adaylık süresi içinde memurluğa uygun olmadığı anlaşılanların kanunda sayılan durumlarda memurlukla ilişiği kesilir.</p></div>
 <div class="kutu"><h2>Aday memur olmak için ne yapmalı?</h2>
 <p>Önce bir kamu kurumunun memur alım ilanına başvurman gerekir. Çoğu ilanda KPSS puanı istenir: lise mezunları için P94, önlisans için P93, lisans için çoğunlukla P3. Bazı kurumlar kendi sınavını yapar.</p>
-<p><a href="ilanlar/">Güncel memur alımı ilanları</a> · <a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu alımları</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu alımları</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu alımları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a></p></div>
+<p><a href="ilanlar/">Güncel memur alımı ilanları</a> · <a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu alımları</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu alımları</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu alımları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a> · <a href="memur-olma-sartlari.html">Memur olma şartları</a></p></div>
 <p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Güncel ve kesin metin için 657 sayılı Kanun'un mevzuat.gov.tr'deki hâlini ve kurumunun yönetmeliğini oku.</p>"""
+
+
+MEMUR_SARTLARI = """<h1>Memur olma şartları: 657 sayılı Kanun'a göre genel ve özel şartlar</h1>
+<p class="kurum">Devlet memurluğuna başvurmadan önce bilmen gerekenler</p>
+<div class="kutu"><h2>Genel şartlar (657 sayılı Kanun, madde 48/A)</h2>
+<p>Devlet memurluğuna alınacaklarda aranan genel şartlar şunlardır:</p>
+<ol>
+<li><b>Türk vatandaşı olmak.</b></li>
+<li><b>Yaş şartı:</b> Kanunun 40. maddesine göre 18 yaşını doldurmuş olmak. Üst yaş sınırını kurumlar kendi mevzuatında ve ilanında belirtir.</li>
+<li><b>Öğrenim şartı:</b> Kanunun 41. maddesinde belirtilen öğrenim şartlarını taşımak.</li>
+<li><b>Kamu haklarından mahrum bulunmamak.</b></li>
+<li><b>Adli sicil:</b> Kasten işlenen bir suçtan bir yıl veya daha fazla hapis cezasına ya da affa uğramış olsa bile devletin güvenliğine karşı suçlar, Anayasal düzene ve bu düzenin işleyişine karşı suçlar, zimmet, irtikâp, rüşvet, hırsızlık, dolandırıcılık, sahtecilik, güveni kötüye kullanma, hileli iflas, ihaleye fesat karıştırma, edimin ifasına fesat karıştırma, suçtan kaynaklanan malvarlığı değerlerini aklama veya kaçakçılık suçlarından mahkûm olmamak.</li>
+<li><b>Askerlik durumu:</b> Askerlikle ilgisi bulunmamak, askerlik çağına gelmemiş olmak ya da askerlik çağına gelmişse muvazzaf askerliğini yapmış, ertelenmiş veya yedek sınıfa geçirilmiş olmak.</li>
+<li><b>Sağlık:</b> Görevini devamlı yapmasına engel olabilecek akıl hastalığı bulunmamak (53. madde hükümleri saklıdır).</li>
+<li><b>Güvenlik soruşturması ve arşiv araştırması:</b> Atamadan önce 7315 sayılı Güvenlik Soruşturması ve Arşiv Araştırması Kanunu'na göre yapılır.</li>
+</ol></div>
+<div class="kutu"><h2>Özel şartlar (madde 48/B)</h2>
+<p>Hizmet edilecek sınıf için gereken okullardan birinden diploma almış olmak ve kurumun kendi özel kanununda ya da yönetmeliğinde aranan şartları taşımak. Örneğin polis, infaz koruma memuru veya zabıta alımlarında boy, kilo, sürücü belgesi, fiziki yeterlik gibi ek şartlar aranabilir. Bu şartlar her ilanın metninde yazar.</p></div>
+<div class="kutu"><h2>Memur olmak için hangi sınav gerekir?</h2>
+<p>Memurluğa giriş çoğunlukla KPSS puanıyla olur: lise mezunları için P94, önlisans mezunları için P93, lisans mezunları için çoğunlukla P3. KPSS puanıyla iki yol vardır: ÖSYM'nin merkezi yerleştirmesi (tercih) ve kurumların kendi yayımladığı ilanlar. Bazı kurumlar KPSS'nin yanında kendi sözlü ya da yazılı sınavını yapar. İlk atanan kişi önce <a href="aday-memur-nedir.html">aday memur</a> olur.</p>
+<p><a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu memur alımı</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu memur alımı</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu memur alımı</a> · <a href="kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a></p></div>
+<p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kesin ve güncel metin için 657 sayılı Devlet Memurları Kanunu'nun mevzuat.gov.tr'deki hâlini ve başvuracağın ilanın şartlarını oku.</p>"""
+MEMUR_SARTLARI_SSS = [
+    ("Memur olmak için yaş sınırı var mı?", "Kanuna göre 18 yaşını doldurmuş olmak gerekir. Genel bir üst yaş sınırı yoktur; bazı kurumlar (ör. polis, bekçi, uzman yardımcılığı) kendi mevzuatına göre üst yaş sınırı koyar ve bunu ilanında yazar."),
+    ("Sabıka kaydı olan memur olabilir mi?", "Kanunda sayılan suçlardan mahkûmiyeti olanlar ile kasten işlenen bir suçtan bir yıl veya daha uzun hapis cezası alanlar memur olamaz. Bunların dışındaki durumlar ilanın ve kurumun değerlendirmesine bağlıdır."),
+    ("Askerliğini yapmayan erkek memur olabilir mi?", "Askerlik çağına gelmiş erkek adayların askerliğini yapmış, ertelemiş ya da yedek sınıfa geçirilmiş olması gerekir. Askerlik çağına gelmemiş olanlar bu şartı karşılar."),
+]
+
+
+def trbaslik(s):
+    """Türkçe büyük harfli unvanı 'İcra Memuru' biçimine çevirir (Python'un title() İ/I harflerini bozar)."""
+    def kelime(w):
+        if not w: return w
+        alt = w[1:].replace("I", "ı").replace("İ", "i").lower()
+        return w[0] + alt
+    return re.sub(r"[^\s()/-]+", lambda m: kelime(m.group(0)), s)
+
+
+def taban_sayfasi(site, base):
+    p = site / "tercih.json"
+    if not p.exists():
+        return None
+    t = json.loads(p.read_text(encoding="utf-8"))
+    K = [k for k in t.get("kadrolar", []) if k.get("min")]
+    donemler = [d for d in t.get("donemler", []) if any(k["donem"] == d for k in K)]
+    if not K or not donemler:
+        return None
+    son = donemler[-1]; onceki = donemler[-2] if len(donemler) > 1 else None
+    ad = {"ort": "Lise (ortaöğretim)", "onl": "Önlisans", "lis": "Lisans"}
+    pt = t.get("puanTuru", {"ort": "P94", "onl": "P93", "lis": "P3"})
+    fmt = lambda x: f"{x:.2f}".replace(".", ",")
+    bolumler = []; ozet = []
+    for d in ("ort", "onl", "lis"):
+        g = defaultdict(list); go = defaultdict(list)
+        for k in K:
+            if k["d"] == d and k["donem"] == son: g[k["unvan"]].append(k)
+            if k["d"] == d and k["donem"] == onceki: go[k["unvan"]].append(k)
+        if not g: continue
+        hepsi = [k["min"] for v in g.values() for k in v]
+        ozet.append(f"{ {'ort': 'lise', 'onl': 'önlisans', 'lis': 'lisans'}[d]} ({pt.get(d)}) {fmt(min(hepsi))}")
+        satirlar = "".join(
+            f"<tr><td>{e(trbaslik(u))}</td><td>{len(v)}</td><td>{fmt(min(k['min'] for k in v))}</td><td>{fmt(max(k['max'] for k in v))}</td>"
+            + ((f"<td>{fmt(min(k['min'] for k in go[u]))}</td>" if go.get(u) else "<td>–</td>") if onceki else "") + "</tr>"
+            for u, v in sorted(g.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:25])
+        bolumler.append(f"<div class='kutu'><h2>{e(ad[d])} KPSS {e(son)} taban puanları ({e(pt.get(d))})</h2>"
+            f"<p>{e(son)} merkezi yerleştirmesinde {len(hepsi)} kadroya yerleştirme yapıldı. En çok kadro açılan unvanlar:</p>"
+            "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:.92rem'><thead><tr style='text-align:left'>"
+            f"<th>Unvan</th><th>Kadro</th><th>En düşük taban</th><th>En yüksek tavan</th>{f'<th>{e(onceki)} en düşük</th>' if onceki else ''}</tr></thead>"
+            f"<tbody>{satirlar}</tbody></table></div></div>")
+    if not bolumler:
+        return None
+    donem_yazi = f"{son} ve {onceki}" if onceki else son
+    govde = (f"<h1>KPSS taban puanları {e(son)}: lise, önlisans ve lisans (P94, P93, P3)</h1>"
+             f"<p class='kurum'>ÖSYM'nin {e(donem_yazi)} merkezi yerleştirme sonuçlarına göre unvan bazında en düşük ve en yüksek puanlar</p>"
+             "<div class='kutu'><p>Taban puan, bir kadroya yerleşen son adayın puanıdır; tavan puan ise yerleşen en yüksek puandır. "
+             "Aynı unvan farklı kurum ve illerde çok farklı puanlarla dolabilir; tablodaki en düşük taban, o unvanın en kolay dolduğu kadroyu gösterir. "
+             "Puanınla tek tek hangi kadrolara yerleşebileceğini görmek için <a href='./#/tercih'>KPSS tercih asistanını</a> kullan.</p></div>"
+             + "".join(bolumler) +
+             "<style>table th,table td{padding:6px 8px;border-bottom:1px solid #e3e6eb}</style>"
+             + sss_html([("KPSS taban puanları her dönem aynı mı?", "Hayır. Taban puanlar her tercih döneminde kontenjana, aday sayısına ve tercihlere göre değişir. Önceki dönemin puanları yalnızca fikir verir, yerleşmeyi garanti etmez."),
+                         ("Taban puanlar nereden alınıyor?", f"ÖSYM'nin her KPSS yerleştirmesinden sonra yayımladığı 'en küçük ve en büyük puanlar' tablolarından. Bu sayfa {e(donem_yazi)} tablolarından otomatik üretilir."),
+                         ("Taban puanım yetiyorsa nereden tercih yaparım?", "Merkezi yerleştirme tercihleri ÖSYM'nin tercih kılavuzu yayımlandıktan sonra ÖSYM AİS üzerinden yapılır. Kurumların kendi ilanları için <a href='ilanlar/kpss-ilanlari.html'>KPSS ilanları</a> sayfasına bak.")])
+             + "<p class='not'>Veriler ÖSYM yerleştirme sonuçlarından otomatik çıkarılır ve hata içerebilir. Tercih yapmadan önce ÖSYM'nin resmî tablolarını ve güncel tercih kılavuzunu kontrol et.</p>")
+    return sayfa(base, "kpss-taban-puanlari.html", f"KPSS Taban Puanları {son}: Lise, Önlisans, Lisans Unvan Bazında (P94, P93, P3) | Aday Memur",
+                 (f"KPSS {son} en düşük taban puanları: " + ", ".join(ozet) + ". Unvan bazında taban ve tavan puan tablosu, ÖSYM verisiyle.")[:158],
+                 govde, iz=[("KPSS taban puanları", "kpss-taban-puanlari.html")])
 
 
 def takvim_sayfasi(site, base):
@@ -346,7 +432,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -406,6 +492,17 @@ def main(site, base):
         "Aday memur kime denir, adaylık süresi ne kadar, asli memurluğa nasıl atanılır? 657 sayılı Devlet Memurları Kanunu'na göre kısa rehber ve güncel memur ilanları.",
         ADAY_MEMUR, iz=[("Aday memur nedir?", "aday-memur-nedir.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/aday-memur-nedir.html", None))
+    (site / "memur-olma-sartlari.html").write_text(sayfa(base, "memur-olma-sartlari.html", "Memur Olma Şartları: 657 Sayılı Kanun'a Göre Genel ve Özel Şartlar | Aday Memur",
+        "Memur olma şartları nelerdir? Yaş, öğrenim, adli sicil, askerlik ve güvenlik soruşturması şartları; 657 sayılı Devlet Memurları Kanunu madde 48'e göre özet ve güncel ilanlar.",
+        MEMUR_SARTLARI + sss_html(MEMUR_SARTLARI_SSS), iz=[("Memur olma şartları", "memur-olma-sartlari.html")]), encoding="utf-8")
+    url_listesi.append((f"{base}/memur-olma-sartlari.html", None))
+    try:
+        tb = taban_sayfasi(site, base)
+    except Exception as ex:
+        tb = None; print(f"SEO: taban puanları sayfası üretilemedi ({ex})")
+    if tb:
+        (site / "kpss-taban-puanlari.html").write_text(tb, encoding="utf-8")
+        url_listesi.append((f"{base}/kpss-taban-puanlari.html", None))
     tk = takvim_sayfasi(site, base)
     if tk:
         (site / "kpss-takvimi.html").write_text(tk, encoding="utf-8")

@@ -60,7 +60,7 @@ NOINDEX = '<meta name="robots" content="noindex, follow">'
 BAG = {"il": set(), "kurum": {}}
 # Rehber sayfalarının içeriğinin son değiştiği gün (site haritasında lastmod; her yayında bugünün tarihi verilmez)
 REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-15", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
-                "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23"}
+                "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-24"}
 
 
 def slug(s):
@@ -126,7 +126,7 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
 <link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
 <script>(function(){{try{{if(!/Android/i.test(navigator.userAgent)||/; wv\\)/.test(navigator.userAgent)||localStorage.getItem("am_ub"))return;var b=document.getElementById("ub"),a=document.getElementById("ub-a");a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.selcukyus.adaymemur;S.browser_fallback_url="+encodeURIComponent("{PLAY}&referrer=utm_source%3Dsite%26utm_medium%3Dbanner")+";end";b.style.display="flex";document.getElementById("ub-x").onclick=function(){{b.style.display="none";try{{localStorage.setItem("am_ub","1")}}catch(e){{}}}};}}catch(e){{}}}})();</script>
 <script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
@@ -300,7 +300,7 @@ KPSS_SSS = [
     ("KPSS puanı ne kadar süre geçerlidir?",
      "KPSS puanları genellikle sonuçların açıklandığı tarihten itibaren iki yıl geçerlidir. Her ilan hangi yılın puanını kabul ettiğini metninde yazar; başvurmadan önce resmî ilandaki puan yılına bak."),
     ("Hangi KPSS puan türü istenir?",
-     "Lise mezunları için P94, önlisans mezunları için P93, lisans mezunları için çoğunlukla P3 puan türü istenir. Bazı kadrolar farklı puan türü (ör. P1, P2, P10) ister; ilan sayfalarında puan türü ve en düşük puan ayrı ayrı yazılıdır."),
+     "Lise mezunları için P94, önlisans mezunları için P93, lisans mezunları için çoğunlukla P3 puan türü istenir. Bazı kadrolar farklı puan türü (ör. P1, P2, P10) ister; ilan sayfalarında puan türü ve en düşük puan ayrı ayrı yazılıdır. Ayrıntı için <a href='../kpss-puan-turleri.html'>KPSS puan türleri</a> rehberine bak."),
 ]
 LANDING = [
     ("ilanlar/kpss-ilanlari.html", "KPSS ilanları", "KPSS İlanları {yil}: KPSS Puanıyla Alım Yapan Güncel İlanlar | Aday Memur",
@@ -434,6 +434,37 @@ BASVURU_SSS = [
 ]
 
 
+PUAN_TURLERI = """<h1>KPSS puan türleri: P3, P93 ve P94 nedir, hangi alımlarda kullanılır?</h1>
+<p class="kurum">ÖSYM'nin 2026-KPSS Lisans Kılavuzu'na göre kısa rehber</p>
+<div class="kutu"><h2>Öğrenim düzeyine göre ana puan türleri</h2>
+<p>ÖSYM'nin 2026-KPSS kılavuzuna göre B grubu kadrolara KPSS sonucuyla alım yapan kurumlar şu puan türlerini kullanır:</p>
+<ul>
+<li><b>KPSS P3:</b> lisans (üniversite) mezunları</li>
+<li><b>KPSS P93:</b> önlisans mezunları</li>
+<li><b>KPSS P94:</b> ortaöğretim (lise) mezunları</li>
+</ul>
+<p>Bu puanlar Genel Yetenek ve Genel Kültür testlerinden hesaplanır. ÖSYM'nin merkezi yerleştirmelerinde (KPSS tercihleri) de memur kadroları bu puan türleriyle doldurulur. Önceki yerleştirmelerde hangi puanla hangi kadroya yerleşildiğini <a href="kpss-taban-puanlari.html">KPSS taban puanları</a> sayfasında görebilirsin.</p></div>
+<div class="kutu"><h2>Lisans KPSS'de hangi oturumlar var?</h2>
+<p>2026-KPSS Lisans kılavuzuna göre sınav şu oturumlardan oluşur:</p>
+<ul>
+<li><b>Genel Yetenek - Genel Kültür:</b> 60 Genel Yetenek, 60 Genel Kültür sorusu. Lisans düzeyinde başvuran herkes bu oturuma girer.</li>
+<li><b>Alan Bilgisi:</b> Kamu Yönetimi, Uluslararası İlişkiler, Çalışma Ekonomisi ve Endüstri İlişkileri, Hukuk, İktisat, Maliye, İşletme, Muhasebe ve İstatistik testleri (her biri 40 soru). A grubu kadrolara (uzman yardımcılığı, müfettiş yardımcılığı gibi) girmek isteyenler bu testleri seçer.</li>
+<li><b>DHBT:</b> yalnızca Diyanet İşleri Başkanlığı'nın din hizmetleri kadrolarına başvuracak adaylar için.</li>
+</ul>
+<p>A grubu kadrolarda hangi puan türünün kullanılacağını kurumlar kendi ilanlarında duyurur. Lisans düzeyinde Genel Yetenek ve Genel Kültür testlerinin farklı ağırlıklarla birleştirildiği başka puan türleri de (ör. P1, P2) hesaplanır; hangi ilanın hangi puanı istediği ilan metninde yazar.</p></div>
+<div class="kutu"><h2>Puan nasıl hesaplanır?</h2>
+<p>ÖSYM her testteki doğru ve yanlış sayısından net ve standart puan hesaplar. Bu standart puanlar kılavuzdaki puan türleri tablosunda (Tablo-2) belirtilen ağırlıklarla birleştirilir ve 100 üzerinden KPSS puanına dönüştürülür. Bir puan türünün hesaplanabilmesi için o puana katılan her testte en az bir net gerekir.</p></div>
+<div class="kutu"><h2>KPSS puanı kaç yıl geçerli?</h2>
+<p>2026-KPSS kılavuzuna göre sonuçlar, açıklandığı tarihten itibaren <b>iki yıl</b> geçerlidir. Bu süre içinde yeni sınav yapılmazsa sonuçlar bir sonraki sınavın sonuçları açıklanana kadar geçerli kalır. Ortaöğretim ve önlisans KPSS oturumları çift yıllarda yapıldığı için bu düzeylerde bir puan iki yıl boyunca kullanılır.</p>
+<p><a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu (P94) alımları</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu (P93) alımları</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu (P3) alımları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a> · <a href="memur-olma-sartlari.html">Memur olma şartları</a></p></div>
+<p class="not">Kaynak: ÖSYM, 2026-KPSS Lisans Kılavuzu. Bu sayfa genel bilgi verir; puan türü ağırlıkları ve kesin kurallar için ÖSYM'nin güncel kılavuzunu, başvuracağın kadro için de resmî ilanı esas al.</p>"""
+PUAN_TURLERI_SSS = [
+    ("Lise mezunu hangi KPSS puanıyla memur olur?", "Lise (ortaöğretim) mezunları KPSS P94 puanıyla başvurur. Ortaöğretim KPSS'si çift yıllarda yapılır."),
+    ("Önlisans mezunları hangi puan türünü kullanır?", "Önlisans mezunları KPSS P93 puanını kullanır. Bölüm şartı olan kadrolarda ayrıca diplomadaki bölüm ilanla uyuşmalıdır."),
+    ("P3 ile A grubu kadrolara girilir mi?", "P3, B grubu kadrolarda kullanılan lisans puanıdır. A grubu kadrolarda kurumlar alan bilgisi testlerini içeren puan türlerini kullanır ve hangi puanı istediklerini ilanda yazar."),
+]
+
+
 def trbaslik(s):
     """Türkçe büyük harfli unvanı 'İcra Memuru' biçimine çevirir (Python'un title() İ/I harflerini bozar)."""
     def kelime(w):
@@ -481,7 +512,7 @@ def taban_sayfasi(site, base):
              f"<p class='kurum'>ÖSYM'nin {e(donem_yazi)} merkezi yerleştirme sonuçlarına göre unvan bazında en düşük ve en yüksek puanlar</p>"
              "<div class='kutu'><p>Taban puan, bir kadroya yerleşen son adayın puanıdır; tavan puan ise yerleşen en yüksek puandır. "
              "Aynı unvan farklı kurum ve illerde çok farklı puanlarla dolabilir; tablodaki en düşük taban, o unvanın en kolay dolduğu kadroyu gösterir. "
-             "Puanınla tek tek hangi kadrolara yerleşebileceğini görmek için <a href='./#/tercih'>KPSS tercih asistanını</a> kullan.</p></div>"
+             "Puanınla tek tek hangi kadrolara yerleşebileceğini görmek için <a href='./#/tercih'>KPSS tercih asistanını</a> kullan. Puan türlerinin ne anlama geldiği <a href='kpss-puan-turleri.html'>KPSS puan türleri</a> rehberinde.</p></div>"
              + "".join(bolumler) +
              "<style>table th,table td{padding:6px 8px;border-bottom:1px solid #e3e6eb}</style>"
              + sss_html([("KPSS taban puanları her dönem aynı mı?", "Hayır. Taban puanlar her tercih döneminde kontenjana, aday sayısına ve tercihlere göre değişir. Önceki dönemin puanları yalnızca fikir verir, yerleşmeyi garanti etmez."),
@@ -597,7 +628,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -695,6 +726,9 @@ def main(site, base):
         MEMUR_SARTLARI + sss_html(MEMUR_SARTLARI_SSS), iz=[("Memur olma şartları", "memur-olma-sartlari.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/memur-olma-sartlari.html", REHBER_TARIH["memur-olma-sartlari.html"]))
     for yol_, bas_, acik_, govde_, ad_ in [
+        ("kpss-puan-turleri.html", "KPSS Puan Türleri: P3, P93, P94 Nedir? Hangi Alımlarda Kullanılır? | Aday Memur",
+         "KPSS P3, P93 ve P94 puan türleri nedir, hangi öğrenim düzeyinde kullanılır, puan nasıl hesaplanır ve kaç yıl geçerlidir? ÖSYM 2026-KPSS kılavuzuna göre rehber.",
+         PUAN_TURLERI + sss_html(PUAN_TURLERI_SSS), "KPSS puan türleri"),
         ("4a-4b-4c-4d-nedir.html", "4/A, 4/B, 4/C, 4/D Nedir? Memur, Sözleşmeli, Geçici Personel ve İşçi Farkı | Aday Memur",
          "4/A memur, 4/B sözleşmeli personel, 4/C geçici personel ve 4/D işçi nedir, farkları neler? 657 sayılı Kanun'un 4. maddesine göre kısa rehber ve güncel ilanlar.",
          KADRO_TURLERI + sss_html(KADRO_TURLERI_SSS), "4/A, 4/B, 4/C, 4/D nedir?"),

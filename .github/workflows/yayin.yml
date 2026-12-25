@@ -6,6 +6,10 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
+      google_toplu:
+        description: "Google'a toplu bildirilecek etkin iş ilanı sayısı (en fazla 90; boş = yalnızca yeniler)"
+        required: false
+        default: ""
       telegram_tanitim:
         description: "Telegram kanalına tanıtım mesajı gönder"
         type: boolean
@@ -94,6 +98,7 @@ jobs:
       - name: Google'a yeni iş ilanlarını bildir (Indexing API)
         continue-on-error: true
         env:
+          GOOGLE_INDEX_TOPLU: ${{ github.event.inputs.google_toplu }}
           GOOGLE_INDEX_SA: ${{ secrets.GOOGLE_INDEX_SA }}
           FCM_SA: ${{ secrets.FCM_SA }}
         run: python seo/google_index.py _site "$PUBLIC_URL" /tmp/eski-sitemap.xml

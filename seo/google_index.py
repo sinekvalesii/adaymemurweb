@@ -40,6 +40,18 @@ def main(site, base, eski):
     eklenen = [u for u in yeni if ilan(u) and u not in set(once)]
     # Site haritasından çıkan ilan: süresi doldu → Google'a kaldırıldı bildirimi (sayfa noindex olarak 30 gün durur)
     cikan = [u for u in once if ilan(u) and u not in set(yeni)]
+    # API yalnızca JobPosting içeren sayfaları kabul eder
+    def is_ilani(u):
+        try:
+            return '"JobPosting"' in (site / u[len(base) + 1:]).read_text(encoding="utf-8")
+        except Exception:
+            return False
+    toplu = int(os.environ.get("GOOGLE_INDEX_TOPLU") or 0)
+    if toplu:  # elle başlatılan toplu gönderim: daha önce bildirilememiş etkin ilanlar
+        eklenen += [u for u in yeni if ilan(u) and u not in set(eklenen)]
+    eklenen = [u for u in eklenen if is_ilani(u)]
+    if toplu:
+        eklenen = eklenen[:toplu]
     if not eklenen and not cikan:
         print("Google Indexing: değişiklik yok"); return
     try:

@@ -61,7 +61,7 @@ BAG = {"il": set(), "kurum": {}}
 # Rehber sayfalarının içeriğinin son değiştiği gün (site haritasında lastmod; her yayında bugünün tarihi verilmez)
 REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-15", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
                 "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-24",
-                "kpss-tercih-nasil-yapilir.html": "2026-12-24"}
+                "kpss-tercih-nasil-yapilir.html": "2026-12-24", "kpss-olmadan-memur-olunur-mu.html": "2026-12-25"}
 
 
 def slug(s):
@@ -127,7 +127,7 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
 <link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
 <script>(function(){{try{{if(!/Android/i.test(navigator.userAgent)||/; wv\\)/.test(navigator.userAgent)||localStorage.getItem("am_ub"))return;var b=document.getElementById("ub"),a=document.getElementById("ub-a");a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.selcukyus.adaymemur;S.browser_fallback_url="+encodeURIComponent("{PLAY}&referrer=utm_source%3Dsite%26utm_medium%3Dbanner")+";end";b.style.display="flex";document.getElementById("ub-x").onclick=function(){{b.style.display="none";try{{localStorage.setItem("am_ub","1")}}catch(e){{}}}};}}catch(e){{}}}})();</script>
 <script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
@@ -311,7 +311,7 @@ LANDING = [
     ("ilanlar/kpss-sartsiz-alimlar.html", "KPSS şartsız kamu personel alımları", "KPSS Şartsız Kamu Personel Alımları {yil} | Aday Memur",
      "KPSS puanı istenmeyen {n} güncel kamu ilanı: işçi, sözleşmeli ve akademik alımlar. Kurum, kadro yeri ve son başvuru tarihleriyle.",
      "<p>KPSS şartı aranmayan ilanlar çoğunlukla İŞKUR üzerinden yapılan sürekli işçi alımları, bazı sözleşmeli personel alımları ve akademik kadrolardır. Bu alımlarda seçim genellikle kura, sözlü sınav ya da uygulamalı sınavla yapılır.</p><p>Bir ilanın KPSS istemediğini ilan metninden çıkarıyoruz; yine de başvurmadan önce resmî ilandaki şartları kontrol et.</p>",
-     [("KPSS şartsız memur alımı olur mu?", "Kadrolu memurluk için kurumlar çoğunlukla KPSS puanı ister. KPSS şartı olmayan ilanlar daha çok işçi kadroları, bazı sözleşmeli pozisyonlar, akademik kadrolar ve kendi sınavını yapan kurumların alımlarıdır."),
+     [("KPSS şartsız memur alımı olur mu?", "Kadrolu memurluk için kurumlar çoğunlukla KPSS puanı ister. KPSS şartı olmayan ilanlar daha çok işçi kadroları, bazı sözleşmeli pozisyonlar, akademik kadrolar ve kendi sınavını yapan kurumların alımlarıdır. Ayrıntı için <a href='../kpss-olmadan-memur-olunur-mu.html'>KPSS olmadan memur olunur mu?</a> rehberine bak."),
       ("KPSS şartsız alımlara nereden başvurulur?", "İşçi alımları genellikle İŞKUR üzerinden, diğerleri kurumun kendi sitesi ya da Kariyer Kapısı üzerinden yapılır. Her ilan sayfasında resmî ilan bağlantısı var.")],
      lambda i: not _kpssli(i)),
     ("ilanlar/lise-mezunu-memur-alimi.html", "Lise mezunu memur ve personel alımı", "Lise Mezunu Memur Alımı {yil}: Ortaöğretim (P94) İlanları | Aday Memur",
@@ -336,7 +336,7 @@ LANDING = [
      (), lambda i: str(i.get("eklenme") or "")[:10] >= (date.today() - timedelta(days=3)).isoformat()),
     ("ilanlar/engelli-memur-alimi.html", "Engelli memur alımı (EKPSS) ilanları", "Engelli Memur Alımı ve EKPSS İlanları {yil} | Aday Memur",
      "Engelli adaylara yönelik {n} güncel kamu ilanı: EKPSS ile memur alımları ve engelli işçi alımları.",
-     "<p>Engelli memur alımları EKPSS puanıyla, engelli işçi alımları çoğunlukla İŞKUR üzerinden yapılır. Bu sayfa başlığında ya da metninde engelli kontenjanı geçen ilanları toplar.</p>",
+     "<p>Engelli memur alımları EKPSS puanıyla, engelli işçi alımları çoğunlukla İŞKUR üzerinden yapılır. Bu sayfa başlığında ya da metninde engelli kontenjanı geçen ilanları toplar. EKPSS ve kura yolunun özeti için <a href='../kpss-olmadan-memur-olunur-mu.html'>KPSS olmadan memur olunur mu?</a> rehberine bak.</p>",
      (), lambda i: bool(re.search(r"engelli|ekpss", katla(" ".join([i["baslik"], i.get("ozet") or ""]))))),
 ]
 
@@ -375,7 +375,7 @@ MEMUR_SARTLARI = """<h1>Memur olma şartları: 657 sayılı Kanun'a göre genel 
 <div class="kutu"><h2>Özel şartlar (madde 48/B)</h2>
 <p>Hizmet edilecek sınıf için gereken okullardan birinden diploma almış olmak ve kurumun kendi özel kanununda ya da yönetmeliğinde aranan şartları taşımak. Örneğin polis, infaz koruma memuru veya zabıta alımlarında boy, kilo, sürücü belgesi, fiziki yeterlik gibi ek şartlar aranabilir. Bu şartlar her ilanın metninde yazar.</p></div>
 <div class="kutu"><h2>Memur olmak için hangi sınav gerekir?</h2>
-<p>Memurluğa giriş çoğunlukla KPSS puanıyla olur: lise mezunları için P94, önlisans mezunları için P93, lisans mezunları için çoğunlukla P3. KPSS puanıyla iki yol vardır: ÖSYM'nin merkezi yerleştirmesi (tercih) ve kurumların kendi yayımladığı ilanlar. Bazı kurumlar KPSS'nin yanında kendi sözlü ya da yazılı sınavını yapar. İlk atanan kişi önce <a href="aday-memur-nedir.html">aday memur</a> olur.</p>
+<p>Memurluğa giriş çoğunlukla KPSS puanıyla olur: lise mezunları için P94, önlisans mezunları için P93, lisans mezunları için çoğunlukla P3. KPSS puanıyla iki yol vardır: ÖSYM'nin merkezi yerleştirmesi (tercih) ve kurumların kendi yayımladığı ilanlar. Bazı kurumlar KPSS'nin yanında kendi sözlü ya da yazılı sınavını yapar. KPSS'siz kamu işi yolları (İŞKUR, EKPSS, ALES) için <a href="kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> rehberine bak. İlk atanan kişi önce <a href="aday-memur-nedir.html">aday memur</a> olur.</p>
 <p><a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu memur alımı</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu memur alımı</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu memur alımı</a> · <a href="kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a></p></div>
 <p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kesin ve güncel metin için 657 sayılı Devlet Memurları Kanunu'nun mevzuat.gov.tr'deki hâlini ve başvuracağın ilanın şartlarını oku.</p>"""
 MEMUR_SARTLARI_SSS = [
@@ -398,7 +398,7 @@ KADRO_TURLERI = """<h1>4/A, 4/B, 4/C ve 4/D nedir? Memur, sözleşmeli personel,
 <p>Bir yıldan az süren ya da mevsimlik hizmetlerde çalıştırılan geçici personeldir. Geçici personel de işçi sayılmaz. Bu statüye bugün dışarıdan yeni alım çok nadir yapılır.</p></div>
 <div class="kutu"><h2>4/D: Kamu işçisi</h2>
 <p>İş Kanunu'na tabi olarak çalışan sürekli ve geçici işçilerdir. Kamu işçi alımlarında çoğunlukla KPSS şartı aranmaz; alımlar genellikle İŞKUR üzerinden yapılır ve seçim kura, sözlü ya da uygulamalı sınavla olabilir.</p>
-<p><a href="ilanlar/isci-alimi.html">Güncel işçi alımı ilanları</a> · <a href="ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a></p></div>
+<p><a href="ilanlar/isci-alimi.html">Güncel işçi alımı ilanları</a> · <a href="ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a></p></div>
 <p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kesin ve güncel metin için 657 sayılı Kanun'un mevzuat.gov.tr'deki hâlini ve başvuracağın ilanı oku.</p>"""
 KADRO_TURLERI_SSS = [
     ("4/A ile 4/B arasındaki fark nedir?", "4/A kadrolu devlet memurudur; 4/B ise kurumla sözleşme imzalayarak çalışan sözleşmeli personeldir. İkisi de işçi sayılmaz. Hakların ve çalışma koşullarının ayrıntısı her statünün kendi mevzuatında düzenlenir."),
@@ -496,6 +496,53 @@ TERCIH_SSS = [
     ("Nitelik kodu ne demek?", "Nitelik kodu, kurumun bir kadro için aradığı şartı (bölüm, sertifika, cinsiyet, yaş gibi) gösteren numaradır. Kodların açıklamaları her dönemin tercih kılavuzundaki nitelik kodları bölümünde yazar; kadronun istediği tüm kodları karşılaman gerekir."),
     ("Tercih yaptıktan sonra değiştirebilir miyim?", "Tercih süresi bitene kadar evet. Süre bittikten sonra tercihlerde değişiklik ya da iptal yapılamaz."),
     ("KPSS tercihleri e-Devlet'ten mi yapılır?", "Hayır. Merkezi yerleştirme tercihleri ÖSYM Aday İşlemleri Sistemi'nden (ais.osym.gov.tr), T.C. kimlik numarası ve ÖSYM şifresiyle yapılır. Kurumların kendi ilanlarına başvuru ise çoğunlukla e-Devlet'teki Kariyer Kapısı'ndan yapılır."),
+]
+
+
+KPSSSIZ_REHBER = """<h1>KPSS olmadan memur olunur mu? KPSS'siz kamu işi yolları: İŞKUR, EKPSS ve kendi sınavını yapan kurumlar</h1>
+<p class="kurum">İlgili yönetmelikler ve ÖSYM kılavuzlarına göre kısa rehber</p>
+<div class="kutu"><h2>Kısa cevap</h2>
+<p><b>Kadrolu devlet memurluğuna (4/A) ilk atamada kural olarak KPSS gerekir.</b> Kamu Görevlerine İlk Defa Atanacaklar İçin Yapılacak Sınavlar Hakkında Genel Yönetmelik'e göre (B) grubu kadrolara yerleştirme KPSS puanıyla yapılır; müfettiş ve uzman yardımcılığı gibi (A) grubu kadrolarda ise KPSS'de kurumun belirlediği puanı geçenler kurumun kendi giriş sınavına katılır. Yönetmelik bazı kurum ve kadroları kapsamı dışında tutar; bunlar kendi mevzuatlarına göre alım yapar.</p>
+<p>Yine de kamuda KPSS'ye girmeden iş bulmanın yolları var. Bunların çoğu memurluk değil, <a href="4a-4b-4c-4d-nedir.html">işçi (4/D)</a>, akademik ya da askerî statüdür. Engelli adaylar için de KPSS yerine EKPSS kullanılır.</p></div>
+<div class="kutu"><h2>1. İŞKUR üzerinden kamu işçi alımları (4/D)</h2>
+<p>Kamu kurumlarına sürekli ve geçici işçi alımları, Kamu Kurum ve Kuruluşlarına İşçi Alınmasında Uygulanacak Usul ve Esaslar Hakkında Yönetmelik'e göre <b>İŞKUR</b> üzerinden yapılır. Kurum talebini İŞKUR'a bildirir, ilan İŞKUR'un internet sayfasında yayımlanır ve adaylara en az on günlük başvuru süresi verilir.</p>
+<ul>
+<li><b>İlköğretim ve daha alt düzeydeki alımlar:</b> Yönetmeliğe göre adaylar <b>noter huzurunda kura</b> ile belirlenir; KPSS aranmaz.</li>
+<li><b>Ortaöğretim (lise) ve daha yüksek düzeydeki alımlar:</b> Yönetmeliğin genel kuralına göre KPSS puanıyla karşılanır ve ilgili puan türünden en az 60 puan gerekir.</li>
+<li><b>İstisna:</b> Bazı kurumlar yönetmeliğin geçici maddelerine dayanarak lise ve üstü mezunları da KPSS istemeden doğrudan noter kurasıyla alabilir. Örneğin Sağlık Bakanlığı'nın İŞKUR üzerinden yaptığı bir sürekli işçi alımı ilanında adaylar sınavsız, noter kurasıyla belirlenmiştir. Bu yüzden KPSS'nin istenip istenmediği her ilanın kendi metninde yazar.</li>
+<li><b>Engelli kontenjanı:</b> Engellilere ayrılan ortaöğretim ve üstü işçi alımlarında EKPSS'ye girmiş olmak yeterlidir; puan eşiği aranmaz.</li>
+</ul>
+<p>Kamu işçileri İş Kanunu'na tabidir; memur sayılmaz. <a href="ilanlar/isci-alimi.html">Güncel işçi alımı ilanları</a> · <a href="ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a></p></div>
+<div class="kutu"><h2>2. Engelli adaylar: KPSS yerine EKPSS</h2>
+<p>Engelli adayların devlet memurluğuna alınması, Engelli Kamu Personel Seçme Sınavı ve Engellilerin Devlet Memurluğuna Alınmaları Hakkında Yönetmelik'e göre <b>EKPSS</b> ile yapılır. ÖSYM'nin 2026-EKPSS Kılavuzu'na göre:</p>
+<ul>
+<li>Sınava sağlık kurulu raporuyla <b>en az %40 engelli</b> olduğunu belgeleyenler başvurabilir.</li>
+<li>Ortaöğretim, önlisans ve lisans mezunları sınava girer. <b>İlkokul, ortaokul ve ilköğretim mezunları</b> ise sınava girmeden <b>kura</b> yöntemiyle yerleşmek için başvurur; kura kayıtları iki yılda bir alınır.</li>
+<li>EKPSS sonuçları sınav tarihinden itibaren <b>dört yıl</b> geçerlidir.</li>
+<li>Yerleştirme, sonuçlar açıklandıktan sonra yayımlanan tercih kılavuzuna göre adayların tercihleriyle yapılır.</li>
+</ul>
+<p><a href="ilanlar/engelli-memur-alimi.html">Engelli memur alımı ve EKPSS ilanları</a></p></div>
+<div class="kutu"><h2>3. Kendi sınavını yapan kurumlar ve kadrolar</h2>
+<p>Bazı kamu kadrolarına KPSS yerine başka bir merkezi sınavla ve kurumun kendi giriş sınavıyla girilir:</p>
+<ul>
+<li><b>Üniversitelerde öğretim görevlisi ve araştırma görevlisi:</b> Öğretim Üyesi Dışındaki Öğretim Elemanı Kadrolarına Yapılacak Atamalarda Uygulanacak Merkezi Sınav ile Giriş Sınavlarına İlişkin Usul ve Esaslar Hakkında Yönetmelik'e göre ALES'ten en az 70 puan ve kabul edilen bir yabancı dil sınavından en az 50 puan istenir; yönetmelikte KPSS şartı yoktur. Öğretim görevlisi için en az tezli yüksek lisans, araştırma görevlisi için lisansüstü programa kayıtlı olmak gerekir.</li>
+<li><b>Harp okulları ve astsubay meslek yüksekokulları:</b> ÖSYM'nin 2026-MSÜ Kılavuzu'na göre askerî öğrenci adayları MSÜ sınavıyla belirlenir ve adaylardan YKS'ye de girmeleri istenir. Lise son sınıf öğrencileri ve lise mezunları başvurabilir; KPSS istenmez. Bu yol devlet memurluğu değil, askerî personel olmaya gider.</li>
+</ul>
+<p><b>Kendi sınavını yapan her kurum KPSS'siz değildir.</b> Örneğin Polis Akademisi'nin 33. Dönem POMEM giriş sınavı duyurusunda lisans mezunlarından KPSS P3, önlisans mezunlarından KPSS P93 puanı istenmiştir. (A) grubu uzman ve müfettiş yardımcılığı sınavlarında da önce KPSS barajı aranır.</p></div>
+<div class="kutu"><h2>Hangi yol bana uygun?</h2>
+<ul>
+<li><b>İlkokul veya ortaokul mezunuysan:</b> İŞKUR'daki kuralı işçi alımlarına bak; engelliysen EKPSS kurasına kayıt ol.</li>
+<li><b>Lise mezunuysan:</b> Memurluk için <a href="kpss-puan-turleri.html">KPSS P94</a> gerekir. KPSS'siz seçenek, ilanında KPSS istemeyen İŞKUR işçi alımları ile MSÜ gibi askerî okul sınavlarıdır.</li>
+<li><b>Önlisans veya lisans mezunuysan:</b> Memurluk için KPSS P93 ya da P3 gerekir. Yüksek lisans yapıyorsan ALES ile akademik kadrolar da bir seçenektir.</li>
+</ul>
+<p>Memurluğun genel şartları için <a href="memur-olma-sartlari.html">memur olma şartları</a>, KPSS ile yerleştirme için <a href="kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> rehberine bak.</p>
+<p><a href="ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="ilanlar/isci-alimi.html">İşçi alımları</a> · <a href="ilanlar/engelli-memur-alimi.html">Engelli (EKPSS) alımları</a> · <a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a></p></div>
+<p class="not">Kaynaklar: Kamu Görevlerine İlk Defa Atanacaklar İçin Yapılacak Sınavlar Hakkında Genel Yönetmelik; Kamu Kurum ve Kuruluşlarına İşçi Alınmasında Uygulanacak Usul ve Esaslar Hakkında Yönetmelik (Resmî Gazete 9.8.2009); Sağlık Bakanlığı sürekli işçi alım ilanı; ÖSYM 2026-EKPSS Kılavuzu; Öğretim Üyesi Dışındaki Öğretim Elemanı Kadrolarına Yapılacak Atamalarda Uygulanacak Merkezi Sınav ile Giriş Sınavlarına İlişkin Usul ve Esaslar Hakkında Yönetmelik (Resmî Gazete 9.11.2018); ÖSYM 2026-MSÜ Kılavuzu; Polis Akademisi 33. Dönem POMEM duyurusu. Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kurallar değişebilir; başvurmadan önce mevzuat.gov.tr'deki güncel metni ve ilanın kendi şartlarını oku.</p>"""
+KPSSSIZ_SSS = [
+    ("KPSS'siz memur olunur mu?", "Kadrolu devlet memurluğuna ilk atamada kural olarak KPSS gerekir; engelli adaylar için KPSS yerine EKPSS kullanılır. KPSS'siz kamu işleri çoğunlukla memurluk değil; İŞKUR üzerinden yapılan işçi alımları, ALES ile alınan akademik kadrolar ve askerî okullardır."),
+    ("KPSS'siz devlet kurumunda işçi olunur mu?", "Evet. İlköğretim ve altı düzeydeki kamu işçi alımlarında adaylar İŞKUR üzerinden başvurur ve noter kurasıyla belirlenir. Lise ve üstü alımlarda genel kural KPSS olsa da bazı ilanlar KPSS istemeden kura ile alım yapar; şart ilanın metninde yazar."),
+    ("EKPSS'ye kimler girebilir?", "ÖSYM'nin 2026-EKPSS Kılavuzu'na göre sağlık kurulu raporuyla en az %40 engelli olanlar. İlkokul, ortaokul ve ilköğretim mezunları sınava girmeden kura ile yerleşmek için başvurur."),
+    ("Lise mezunu KPSS'siz kamuda çalışabilir mi?", "Memur olarak genellikle hayır, KPSS P94 gerekir. KPSS istemeyen İŞKUR işçi ilanlarına ya da MSÜ sınavıyla astsubay meslek yüksekokullarına başvurabilir."),
 ]
 
 
@@ -662,7 +709,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -760,6 +807,9 @@ def main(site, base):
         MEMUR_SARTLARI + sss_html(MEMUR_SARTLARI_SSS), iz=[("Memur olma şartları", "memur-olma-sartlari.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/memur-olma-sartlari.html", REHBER_TARIH["memur-olma-sartlari.html"]))
     for yol_, bas_, acik_, govde_, ad_ in [
+        ("kpss-olmadan-memur-olunur-mu.html", "KPSS Olmadan Memur Olunur mu? İŞKUR, EKPSS ve KPSS'siz Kamu İşleri | Aday Memur",
+         "KPSS'siz memur olunur mu? İŞKUR kuralı işçi alımları, engelliler için EKPSS, ALES ile akademik kadrolar ve kendi sınavını yapan kurumlar; resmî kaynaklı rehber.",
+         KPSSSIZ_REHBER + sss_html(KPSSSIZ_SSS), "KPSS olmadan memur olunur mu?"),
         ("kpss-tercih-nasil-yapilir.html", "KPSS Tercihi Nasıl Yapılır? Nitelik Kodları, 30 Tercih ve Yerleştirme | Aday Memur",
          "KPSS merkezi yerleştirme tercihi nasıl yapılır? ÖSYM AİS'te tercih, nitelik kodları, en fazla 30 tercih, eşit puan kuralı ve itiraz; ÖSYM tercih kılavuzuna göre rehber.",
          TERCIH_REHBERI + sss_html(TERCIH_SSS), "KPSS tercihi nasıl yapılır?"),

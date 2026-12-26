@@ -59,7 +59,7 @@ NOINDEX = '<meta name="robots" content="noindex, follow">'
 # İlan sayfalarından il, kurum ve tür sayfalarına iç bağlantı için (main() doldurur)
 BAG = {"il": set(), "kurum": {}}
 # Rehber sayfalarının içeriğinin son değiştiği gün (site haritasında lastmod; her yayında bugünün tarihi verilmez)
-REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-15", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
+REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-26", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
                 "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-24",
                 "kpss-tercih-nasil-yapilir.html": "2026-12-24", "kpss-olmadan-memur-olunur-mu.html": "2026-12-25"}
 
@@ -344,18 +344,50 @@ KISA = {"ilanlar/kpss-ilanlari.html": "KPSS ilanları", "ilanlar/kpss-sartsiz-al
         "ilanlar/onlisans-mezunu-memur-alimi.html": "Önlisans mezunu", "ilanlar/lisans-mezunu-memur-alimi.html": "Lisans mezunu",
         "ilanlar/son-gunu-yaklasan-ilanlar.html": "Son günü yaklaşanlar", "ilanlar/yeni-eklenen-ilanlar.html": "Yeni eklenenler", "ilanlar/engelli-memur-alimi.html": "Engelli (EKPSS)"}
 
-ADAY_MEMUR = """<h1>Aday memur nedir? Adaylık süresi, eğitimler ve asli memurluk</h1>
-<p class="kurum">657 sayılı Devlet Memurları Kanunu'na göre kısa rehber</p>
+ADAY_MEMUR = """<h1>Aday memur nedir? Adaylık süresi, temel eğitim, hazırlayıcı eğitim, staj ve asli memurluk</h1>
+<p class="kurum">657 sayılı Devlet Memurları Kanunu ve 19 Mart 2026'da yürürlüğe giren Memurların Yetiştirilmeleri ve Eğitimleri Hakkında Genel Yönetmelik'e göre rehber</p>
 <div class="kutu"><h2>Aday memur kime denir?</h2>
-<p>Devlet memurluğuna ilk kez atanan kişi önce <b>aday memur</b> olarak atanır. Bu kural 657 sayılı Devlet Memurları Kanunu'nun 54. ve 55. maddelerinde yer alır. Aday memur, adaylık süresini başarıyla tamamlayınca asli memurluğa atanır.</p></div>
+<p>Devlet memurluğuna ilk kez atanan kişi önce <b>aday memur</b> olarak atanır (657 sayılı Kanun, madde 54). Aday memur, adaylık süresi içinde temel eğitim, hazırlayıcı eğitim ve stajın her birinde başarılı olursa <b>asli memur</b> olarak atanır. Uygulamada asli memurluğa geçişe <b>asalet tasdiki</b> denir.</p></div>
 <div class="kutu"><h2>Adaylık süresi ne kadar?</h2>
-<p>Kanuna göre adaylık süresi <b>bir yıldan az, iki yıldan fazla olamaz</b>. Bu süre içinde aday memur temel eğitim, hazırlayıcı eğitim ve staj aşamalarından geçer. Eğitimlerin nasıl yapılacağını her kurum kendi aday memur yetiştirme yönetmeliğiyle belirler.</p></div>
-<div class="kutu"><h2>Asli memurluğa atanma</h2>
-<p>Adaylık süresi içinde eğitimlerde başarılı olan ve olumlu sicil alan aday memurun asli memurluğa atanmasına <b>asalet tasdiki</b> denir. Eğitimlerde başarısız olanlarla adaylık süresi içinde memurluğa uygun olmadığı anlaşılanların kanunda sayılan durumlarda memurlukla ilişiği kesilir.</p></div>
+<p>657 sayılı Kanun'un 54. maddesine göre adaylık süresi <b>bir yıldan az, iki yıldan çok olamaz</b>. Aynı maddeye göre adaylık süresi içinde aday memurun <b>başka kurumlara nakli yapılamaz</b>.</p></div>
+<div class="kutu"><h2>2026'da ne değişti?</h2>
+<p>Aday memur eğitimleri 1983'ten beri Aday Memurların Yetiştirilmelerine İlişkin Genel Yönetmelik ile yürütülüyordu. Bu yönetmelik, 19 Mart 2026 tarihli ve 33201 sayılı Resmî Gazete'de yayımlanan <b>Memurların Yetiştirilmeleri ve Eğitimleri Hakkında Genel Yönetmelik</b> (karar sayısı 11105) ile yürürlükten kaldırıldı (madde 37). Yeni yönetmelik yayımı tarihinde yürürlüğe girdi. Kurumlara kendi aday memur eğitim yönetmeliklerini altı ay içinde uyumlu hâle getirme görevi verildi; uyum sağlanana kadar kurumların mevcut düzenlemeleri uygulanır (madde 36 ve geçici madde 1).</p></div>
+<div class="kutu"><h2>Aday memur eğitimi: üç aşama</h2>
+<p>Eğitimler sırayla yapılır: önce temel eğitim, sonra hazırlayıcı eğitim, en son staj (Genel Yönetmelik, madde 6). Eğitimler aday memurun öğrenim düzeyine göre hazırlanır ve kurumun sorumluluğunda yürütülür. Sınavlar eğitim süresine dahildir.</p>
+<ol>
+<li><b>Temel eğitim:</b> Bütün memurların ortak nitelikleriyle ilgili eğitimdir. Süresi <b>on günden az, iki aydan fazla olamaz</b>.</li>
+<li><b>Hazırlayıcı eğitim:</b> Atandığın kurum, hizmet sınıfın ve görevinle ilgili eğitimdir. Süresi <b>bir aydan az, altı aydan fazla olamaz</b>. Temel eğitimin yapıldığı kurumda yapılır (657 sayılı Kanun, madde 55).</li>
+<li><b>Staj:</b> Görevinle ilgili uygulamalı eğitimdir. <b>En az iki ay</b> sürer ve adaylık süresi içinde tamamlanır. Görevle ilgili başka bir kurumda da yapılabilir.</li>
+</ol></div>
+<div class="kutu"><h2>Temel eğitimde hangi konular var?</h2>
+<p>Genel Yönetmelik'in 14. maddesine göre temel eğitimin konuları şunlardır: Atatürk ilkeleri, İnkılap Tarihi, T.C. Anayasası, genel olarak Devlet teşkilatı, 657 sayılı Devlet Memurları Kanunu (ödev ve sorumluluklar, haklar, yasaklar, disiplin), belge yönetimi, resmî yazışma usul ve esasları, gizlilik dereceli bilgi ve belgeler, arşivleme, Devlet malını koruma ve tasarruf tedbirleri, kamu yönetiminde bilişim ve e-Devlet uygulamaları, halkla ilişkiler, Millî Güvenlik Bilgileri, iletişim ve protokol kuralları, Türkçe dilbilgisi kuralları, insan hakları ve kamu etiği, kişisel verilerin korunması, iş sağlığı ve güvenliği.</p>
+<p>Hazırlayıcı eğitimde kurumun tanıtımı, görevleri, teşkilatı, mevzuatı ve görevine ait konular işlenir. Staj konularını kadroya ve göreve göre kurum belirler.</p></div>
+<div class="kutu"><h2>Aday memur sınavları ve geçme notu</h2>
+<ul>
+<li>Temel eğitim sınav sorularını Merkez Eğitim Kurulu hazırlar (en az 100 soru); kurumlar bu sorular arasından seçer. Hazırlayıcı eğitim ve staj sorularını kurum hazırlar.</li>
+<li>Sınavlar çoktan seçmeli, klasik yazılı, uygulamalı ya da bunların birlikte kullanıldığı biçimde yapılabilir. Sınav tarihi <b>en az 15 gün önceden</b> duyurulur. Hazırlayıcı eğitim ve stajda ara sınav yapılabilir.</li>
+<li>Değerlendirme 100 tam puan üzerinden yapılır; <b>60 ve üzeri puan alanlar başarılı</b> sayılır. Başarısız olanların kâğıtları bir kez daha okunur.</li>
+<li>Staj, staj değerlendirme belgesiyle ya da sınavla değerlendirilir.</li>
+<li>Sağlık ya da başka bir mücbir sebep dışında sınava girmeyen aday başarısız sayılır. Mazereti olanın sınavı adaylık süresi içinde uygun bir zamanda yapılır.</li>
+</ul></div>
+<div class="kutu"><h2>Sonuçlar ve itiraz</h2>
+<p>Sınav sonuçları sınavdan sonraki günden başlayarak en geç <b>beş iş günü</b> içinde ilan edilir ve başarısız olanlara yazıyla bildirilir. Başarısız olan aday, bildirimden itibaren <b>üç iş günü</b> içinde itiraz edebilir; itiraz <b>on iş günü</b> içinde kesin olarak karara bağlanır. İtiraz sonuçlanana kadar aday eğitime devam eder (Genel Yönetmelik, madde 20).</p></div>
+<div class="kutu"><h2>Başarısız olursan ne olur?</h2>
+<p>Aday memur eğitimini başarıyla tamamlayamayan aday asli memurluğa atanamaz (madde 6). 657 sayılı Kanun'un 56. maddesine göre temel eğitim, hazırlayıcı eğitim ya da stajda başarısız olanların, ayrıca adaylık süresinde hâl ve hareketleri memuriyetle bağdaşmayan ya da göreve devamsızlığı tespit edilenlerin, disiplin amirinin teklifi ve atamaya yetkili amirin onayıyla memurlukla ilişiği kesilir. Kanunun 57. maddesine göre adaylık süresinde <b>aylıktan kesme</b> ya da <b>kademe ilerlemesinin durdurulması</b> cezası alanların da ilişiği kesilir.</p>
+<p>Eğitimin herhangi bir aşamasında başarısız olduğu için görevine son verilenler <b>üç yıl</b> Devlet memurluğuna alınmaz. Sağlık sebebiyle ilişiği kesilenler bu kuralın dışındadır (Genel Yönetmelik, madde 25).</p></div>
+<div class="kutu"><h2>Askerliğe giden aday memur</h2>
+<p>Adaylık süresinde askerlik hizmeti 7179 sayılı Askeralma Kanunu'na göre yürütülür; ayrıntıları kurum belirler (Genel Yönetmelik, madde 24).</p></div>
 <div class="kutu"><h2>Aday memur olmak için ne yapmalı?</h2>
-<p>Önce bir kamu kurumunun memur alım ilanına başvurman gerekir. Çoğu ilanda KPSS puanı istenir: lise mezunları için P94, önlisans için P93, lisans için çoğunlukla P3. Bazı kurumlar kendi sınavını yapar.</p>
-<p><a href="ilanlar/">Güncel memur alımı ilanları</a> · <a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu alımları</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu alımları</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu alımları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a> · <a href="memur-olma-sartlari.html">Memur olma şartları</a></p></div>
-<p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Güncel ve kesin metin için 657 sayılı Kanun'un mevzuat.gov.tr'deki hâlini ve kurumunun yönetmeliğini oku.</p>"""
+<p>Önce <a href="memur-olma-sartlari.html">memur olma şartlarını</a> taşıman ve bir kamu kurumunun memur alımına girmen gerekir. Alımların çoğu KPSS puanıyla yapılır: ÖSYM'nin merkezi yerleştirmesi (<a href="kpss-tercih-nasil-yapilir.html">KPSS tercihi</a>) ya da kurumların kendi ilanları. Lise mezunları için P94, önlisans için P93, lisans için çoğunlukla P3 istenir (<a href="kpss-puan-turleri.html">KPSS puan türleri</a>). Kadrolu memurluk 4/A kadrosudur; farkları için <a href="4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D nedir?</a> rehberine bak.</p>
+<p><a href="ilanlar/">Güncel memur alımı ilanları</a> · <a href="ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="ilanlar/lise-mezunu-memur-alimi.html">Lise mezunu alımları</a> · <a href="ilanlar/onlisans-mezunu-memur-alimi.html">Önlisans mezunu alımları</a> · <a href="ilanlar/lisans-mezunu-memur-alimi.html">Lisans mezunu alımları</a> · <a href="kpss-takvimi.html">KPSS takvimi</a> · <a href="kariyer-kapisi-basvuru-nasil-yapilir.html">Kariyer Kapısı başvuru rehberi</a></p></div>
+<p class="not">Kaynaklar: 657 sayılı Devlet Memurları Kanunu madde 54-57; Memurların Yetiştirilmeleri ve Eğitimleri Hakkında Genel Yönetmelik (Resmî Gazete, 19.03.2026, sayı 33201). Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kurumların kendi aday memur yönetmelikleri ayrıntıları farklı düzenleyebilir; kesin metin için mevzuat.gov.tr'yi ve kurumunun yönetmeliğini oku.</p>"""
+ADAY_MEMUR_SSS = [
+    ("Aday memurluk kaç yıl sürer?", "657 sayılı Kanun'un 54. maddesine göre adaylık süresi en az bir, en çok iki yıldır. Bu süre içinde temel eğitim, hazırlayıcı eğitim ve staj tamamlanır."),
+    ("Aday memur tayin isteyebilir mi?", "Hayır. 657 sayılı Kanun'un 54. maddesine göre adaylık süresi içinde aday memurun başka kurumlara nakli yapılamaz."),
+    ("Aday memur sınavında kaç puan almak gerekir?", "Genel Yönetmelik'e göre sınavlar 100 tam puan üzerinden değerlendirilir ve 60 ve üzeri puan alanlar başarılı sayılır."),
+    ("Aday memurluk sınavında başarısız olan ne olur?", "Asli memurluğa atanamaz ve memurlukla ilişiği kesilir. Başarısızlık sebebiyle görevine son verilenler üç yıl Devlet memurluğuna alınmaz; sağlık sebebiyle ilişiği kesilenler bunun dışındadır. Sonuca bildirimden itibaren üç iş günü içinde itiraz edilebilir."),
+    ("Asalet tasdiki ne zaman yapılır?", "Adaylık süresi içinde temel eğitim, hazırlayıcı eğitim ve stajın her birinde başarılı olan aday, asli memurluğa atanır. Bu işleme uygulamada asalet tasdiki denir; adaylık süresi bir yıldan az, iki yıldan çok olamaz."),
+]
 
 
 MEMUR_SARTLARI = """<h1>Memur olma şartları: 657 sayılı Kanun'a göre genel ve özel şartlar</h1>
@@ -485,6 +517,7 @@ TERCIH_REHBERI = """<h1>KPSS tercihi nasıl yapılır? Nitelik kodları, 30 terc
 <li>ÖSYM adayları puan üstünlüğüne göre, her adayın tercih sırasını dikkate alarak yerleştirir. Daha yüksek puanlı bir aday aynı kadroyu tercih ettiyse sen bir sonraki tercihine geçersin.</li>
 <li><b>Puanlar eşitse</b> önce mezuniyet tarihi daha eski olana, o da aynıysa yaşı büyük olana öncelik verilir.</li>
 <li>Tercih süresi bitene kadar tercihlerini değiştirebilirsin; süre bittikten sonra değişiklik ve iptal yapılamaz.</li>
+<li>Yerleşip ilk kez memur olarak atanan kişi önce <a href="aday-memur-nedir.html">aday memur</a> olur; adaylık bir ile iki yıl sürer.</li>
 <li>B grubu bir kadroya yerleşenler, sonraki personel alımlarına yerleşmelerine esas alınan aynı puanla başvuramaz.</li>
 <li>Sonuçlar ÖSYM'nin sitesinden T.C. kimlik numarası ve şifreyle öğrenilir. Kılavuza göre sonuçlara itiraz, açıklanmasından itibaren en geç 10 gün içinde ÖSYM'ye yapılır.</li>
 </ul>
@@ -798,9 +831,9 @@ def main(site, base):
     idx = site / "ilanlar/index.html"
     idx.write_text(idx.read_text(encoding="utf-8").replace("<ul class='l'>", dizin + "<ul class='l'>", 1), encoding="utf-8")
     # Rehber ve takvim sayfaları
-    (site / "aday-memur-nedir.html").write_text(sayfa(base, "aday-memur-nedir.html", "Aday Memur Nedir? Adaylık Süresi, Eğitimler ve Asalet Tasdiki | Aday Memur",
-        "Aday memur kime denir, adaylık süresi ne kadar, asli memurluğa nasıl atanılır? 657 sayılı Devlet Memurları Kanunu'na göre kısa rehber ve güncel memur ilanları.",
-        ADAY_MEMUR, iz=[("Aday memur nedir?", "aday-memur-nedir.html")]), encoding="utf-8")
+    (site / "aday-memur-nedir.html").write_text(sayfa(base, "aday-memur-nedir.html", "Aday Memur Nedir? Adaylık Süresi, Temel Eğitim, Staj ve Asalet Tasdiki (2026) | Aday Memur",
+        "Aday memur nedir, adaylık kaç yıl sürer? Temel eğitim, hazırlayıcı eğitim, staj, sınavlar, 60 geçme notu ve asalet tasdiki; 2026 yönetmeliğine göre.",
+        ADAY_MEMUR + sss_html(ADAY_MEMUR_SSS), iz=[("Aday memur nedir?", "aday-memur-nedir.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/aday-memur-nedir.html", REHBER_TARIH["aday-memur-nedir.html"]))
     (site / "memur-olma-sartlari.html").write_text(sayfa(base, "memur-olma-sartlari.html", "Memur Olma Şartları: 657 Sayılı Kanun'a Göre Genel ve Özel Şartlar | Aday Memur",
         "Memur olma şartları nelerdir? Yaş, öğrenim, adli sicil, askerlik ve güvenlik soruşturması şartları; 657 sayılı Devlet Memurları Kanunu madde 48'e göre özet ve güncel ilanlar.",

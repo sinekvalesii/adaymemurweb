@@ -2,7 +2,7 @@
 
 Anahtar dosyası site/<anahtar>.txt olarak yayınlanır (herkese açık olması gerekir, gizli değildir).
 Önceki yayında anahtar dosyası yoksa sitemap'teki tüm adresler, varsa yalnızca yeni adresler
-ve (yeni adres varsa) sık değişen liste sayfaları gönderilir.
+lastmod'u değişen adresler ve (yeni ya da değişen adres varsa) sık değişen liste sayfaları gönderilir.
 Kullanım: python seo/indexnow.py _site https://adaymemur.com.tr /tmp/eski-sitemap.xml <onceki_anahtar_var:0|1>
 """
 import json, os, re, sys, time
@@ -21,6 +21,13 @@ def locs(p):
         return []
 
 
+def lastmodlar(p):
+    try:
+        return dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", Path(p).read_text(encoding="utf-8")))
+    except Exception:
+        return {}
+
+
 def main(site, base, eski, onceki_anahtar):
     site = Path(site); base = base.rstrip("/")
     anahtarlar = [p for p in site.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}", p.stem) and p.read_text().strip() == p.stem]
@@ -33,6 +40,9 @@ def main(site, base, eski, onceki_anahtar):
     if onceki_anahtar == "1" and os.environ.get("INDEXNOW_HEPSI") != "1" and not haftalik:
         once = set(locs(eski))
         farkli = [u for u in yeni if u not in once]
+        # İçeriği güncellenen sayfalar (ör. genişletilen rehber): lastmod değiştiyse yeniden bildirilir.
+        lm_eski, lm_yeni = lastmodlar(eski), lastmodlar(site / "sitemap.xml")
+        farkli += [u for u in yeni if u in lm_eski and lm_yeni.get(u) and lm_yeni[u] != lm_eski[u] and u not in farkli]
         # Liste sayfaları yalnızca yeni ilan geldiğinde eklenir; her 15 dakikada boşuna bildirim yapılmaz.
         gonder = list(dict.fromkeys(farkli + [base + y for y in SIK])) if farkli else []
     else:

@@ -284,7 +284,9 @@ def sss_html(sss):
 def liste_sayfasi(base, yol, h1, aciklama, ilanlar, gezinti, giris="", sss=(), baslik=None):
     kok = "../" if "/" in yol else ""
     giris = f"<div class='kutu'>{giris}</div>" if giris else ""
-    govde = f"<h1>{e(h1)}</h1><p class='kurum'>{e(aciklama)}</p>{giris}{gezinti}<ul class='l'>{''.join(satir(i, kok) for i in ilanlar)}</ul>{sss_html(sss)}" if ilanlar else \
+    # Önce ilanlar, sonra kategori gezintisi: ziyaretçi listeyi görmek için etiket yığınını geçmek zorunda kalmasın
+    ust = f"<p><a class='btn b1' href='{kok or './'}#/'>🔍 Ara ve filtrele</a><a class='btn b2' href='#kategori'>Kategoriler ↓</a></p>"
+    govde = f"<h1>{e(h1)}</h1><p class='kurum'>{e(aciklama)}</p>{ust}<ul class='l'>{''.join(satir(i, kok) for i in ilanlar)}</ul>{giris}<div id='kategori'></div>{gezinti}{sss_html(sss)}" if ilanlar else \
         f"<h1>{e(h1)}</h1><p>Şu an bu başlıkta başvurusu açık ilan yok. Yeni ilan çıkınca haber almak için <a href='{PLAY}'>uygulamayı indir</a> ya da <a href='{kok}ilanlar/'>tüm güncel ilanlara</a> bak.</p>{giris}{gezinti}{sss_html(sss)}"
     iz = [("Tüm ilanlar", "ilanlar/")] + ([(h1, yol)] if yol != "ilanlar/" else [])
     # Açık ilanı olmayan liste sayfası boş/ince içerik sayılır: dizine eklenmez ama bağlantıları izlenir.
@@ -906,7 +908,7 @@ def main(site, base):
     if ay_link:
         dizin += "<div class='kutu'><b>Aya göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in ay_link) + "</div></div>"
     idx = site / "ilanlar/index.html"
-    idx.write_text(idx.read_text(encoding="utf-8").replace("<ul class='l'>", dizin + "<ul class='l'>", 1), encoding="utf-8")
+    idx.write_text(idx.read_text(encoding="utf-8").replace("<div id='kategori'></div>", "<div id='kategori'></div>" + dizin, 1), encoding="utf-8")
     # Rehber ve takvim sayfaları
     (site / "aday-memur-nedir.html").write_text(sayfa(base, "aday-memur-nedir.html", "Aday Memur Nedir? Adaylık Süresi, Temel Eğitim, Staj ve Asalet Tasdiki (2026) | Aday Memur",
         "Aday memur nedir, adaylık kaç yıl sürer? Temel eğitim, hazırlayıcı eğitim, staj, sınavlar, 60 geçme notu ve asalet tasdiki; 2026 yönetmeliğine göre.",

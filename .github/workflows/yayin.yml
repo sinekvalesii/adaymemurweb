@@ -72,6 +72,11 @@ jobs:
         env:
           STATE_URL: ${{ env.SITE_URL }}/data/_state.json.gz
         run: python -m adaymemur --out ../_site --content ../content
+      - name: Kaynak sağlığı
+        continue-on-error: true
+        run: |
+          curl -sfL -m 20 "$PUBLIC_URL/data/saglik.json" -o /tmp/eski-saglik.json || echo '{}' > /tmp/eski-saglik.json
+          python notify/saglik.py kontrol /tmp/eski-saglik.json _site/data /tmp/saglik-mesaj.json
       - name: Site dosyaları
         run: cp -r site/. _site/ && touch _site/.nojekyll
       - name: Android App Links (assetlinks.json)
@@ -111,6 +116,11 @@ jobs:
           FCM_SA: ${{ secrets.FCM_SA }}
           SITE_URL: ${{ env.PUBLIC_URL }}
         run: python notify/bildir.py /tmp/eski.json _site/data/ilanlar.json
+      - name: Kaynak uyarısı
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: python notify/saglik.py gonder /tmp/saglik-mesaj.json
       - name: Telegram kanalı
         continue-on-error: true
         env:

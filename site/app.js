@@ -339,7 +339,7 @@ function vGiris(mod = "giris") {
   <div class="sekme"><a href="#/giris" class="${mod==="giris"?"on":""}">Giriş</a><a href="#/kayit" class="${mod==="kayit"?"on":""}">Kayıt ol</a></div>
   <form class="panel" id="f" autocomplete="on">
    ${mod === "kayit" ? `<div class="izgara"><label>Ad *<input name="ad" required autocomplete="given-name"></label><label>Soyad *<input name="soyad" required autocomplete="family-name"></label></div>
-   <label>Telefon *<input name="tel" type="tel" required inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>` : ""}
+   <label>Telefon (isteğe bağlı)<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>` : ""}
    <label>E-posta *<input name="eposta" type="email" required autocomplete="email" inputmode="email"></label>
    <label>Şifre *<input name="sifre" type="password" required minlength="6" autocomplete="${mod==="kayit"?"new-password":"current-password"}"></label>
    <label class="satir"><input type="checkbox" name="hatirla" ${hatirla?"checked":""}> Beni hatırla</label>
@@ -352,11 +352,11 @@ function vGiris(mod = "giris") {
     yaz("am_hatirla", !!v.hatirla);
     if (mod === "kayit") {
       if (!v.ad.trim() || !v.soyad.trim()) return durum("Ad ve soyad zorunlu.", 1);
-      if (!telOk(v.tel)) return durum("Telefon numarasını 05xx xxx xx xx biçiminde yaz.", 1);
+      if (v.tel.trim() && !telOk(v.tel)) return durum("Telefon numarasını 05xx xxx xx xx biçiminde yaz ya da boş bırak.", 1);
     }
     btn.disabled = true; durum("Bekleyin…");
     const r = mod === "kayit"
-      ? await db.auth.signUp({email:v.eposta.trim(), password:v.sifre, options:{data:{ad:v.ad.trim(), soyad:v.soyad.trim(), telefon:telDuz(v.tel)}, emailRedirectTo: location.origin + location.pathname + "#/profil"}})
+      ? await db.auth.signUp({email:v.eposta.trim(), password:v.sifre, options:{data:{ad:v.ad.trim(), soyad:v.soyad.trim(), telefon:v.tel.trim() ? telDuz(v.tel) : ""}, emailRedirectTo: location.origin + location.pathname + "#/profil"}})
       : await db.auth.signInWithPassword({email:v.eposta.trim(), password:v.sifre});
     btn.disabled = false;
     if (r.error) return durum(({"Invalid login credentials":"E-posta veya şifre hatalı.","User already registered":"Bu e-postayla zaten hesap var, giriş yap.","Email not confirmed":"E-postanı doğrulamadın. Gelen kutundaki bağlantıya tıkla.","Email signups are disabled":"Kayıtlar şu an kapalı, biraz sonra tekrar dene."})[r.error.message] || r.error.message, 1);
@@ -401,7 +401,7 @@ function vProfil() {
   <div class="arac" style="margin-top:12px"><button class="b ana genis" id="p-kaydet">Profili kaydet</button></div><div class="durum" id="p-durum"></div></div>
   <div class="panel"><h2>🔔 Takiplerim</h2><div id="takipler"></div></div>
   <div class="panel"><h2>Hesap bilgileri</h2><div class="izgara"><label>Ad *<input id="h-ad" value="${esc(H.ad||"")}"></label><label>Soyad *<input id="h-soyad" value="${esc(H.soyad||"")}"></label></div>
-  <label>Telefon *<input id="h-tel" type="tel" inputmode="tel" value="${esc(H.telefon||"")}"></label><div class="arac" style="margin-top:10px"><button class="b" id="h-kaydet">Bilgileri güncelle</button></div><div class="durum" id="h-durum"></div>
+  <label>Telefon (isteğe bağlı)<input id="h-tel" type="tel" inputmode="tel" value="${esc(H.telefon||"")}"></label><div class="arac" style="margin-top:10px"><button class="b" id="h-kaydet">Bilgileri güncelle</button></div><div class="durum" id="h-durum"></div>
   <button class="metin-btn" id="h-sil" style="color:var(--no)">Hesabımı kalıcı olarak sil</button></div>`;
   const yazD = (id, m, hata) => { const d = $(id); d.textContent = m; d.classList.toggle("hata", !!hata); };
   const secili = new Set(profil.iller || []); ilSecici($("#ilsec"), secili);
@@ -438,8 +438,8 @@ function vProfil() {
   $("#h-kaydet").onclick = async () => {
     const ad = $("#h-ad").value.trim(), soyad = $("#h-soyad").value.trim(), tel = $("#h-tel").value;
     if (!ad || !soyad) return yazD("#h-durum", "Ad ve soyad zorunlu.", 1);
-    if (!telOk(tel)) return yazD("#h-durum", "Telefon numarasını 05xx xxx xx xx biçiminde yaz.", 1);
-    const r = await hesapGuncelle({ad, soyad, telefon:telDuz(tel)}); yazD("#h-durum", r.error ? r.error.message : "✓ Güncellendi.", !!r.error); ustHesap();
+    if (tel.trim() && !telOk(tel)) return yazD("#h-durum", "Telefon numarasını 05xx xxx xx xx biçiminde yaz ya da boş bırak.", 1);
+    const r = await hesapGuncelle({ad, soyad, telefon:tel.trim() ? telDuz(tel) : ""}); yazD("#h-durum", r.error ? r.error.message : "✓ Güncellendi.", !!r.error); ustHesap();
   };
 }
 function ilSecici(kok, secili) {
@@ -494,7 +494,7 @@ function vGizlilik() {
   $("#ana").innerHTML = `<h1>Gizlilik ve <span class="vurgu">hesap silme</span></h1>
   <div class="panel"><h2>Aday Memur — toplanan veriler</h2><p>Bu metin Aday Memur internet sitesi (adaymemur.com.tr), Aday Memur Android uygulaması ve Aday Memur Telegram kanalı (geliştirici: selcukyus) için geçerlidir. Son güncelleme: 28 Aralık 2026.</p>
   <p><b>Hesapsız kullanım:</b> İlanlara hesapsız bakabilirsin. Profil bilgilerin, kayıtlı ilanların, başvuru durumların, karşılaştırma listen ve hazırlık listesi işaretlerin yalnızca kendi cihazında (tarayıcı belleği / uygulama verisi) tutulur, bize gönderilmez. <b>İstisna:</b> Android uygulaması, anlık bildirim gönderebilmek için cihazın bildirim adresini ve eşleştirme bilgilerini (öğrenim, bölüm, KPSS puanları, iller, takipler) hesap açmasan da sunucumuza kaydeder. 1.3.0 sürümünden itibaren bu yalnızca Pro kullanıcıda ve bildirimler açıkken yapılır. Bu kaydın silinmesini aşağıdaki e-posta adresinden isteyebilirsin.</p>
-  <p><b>Hesap oluşturursan</b> şu bilgiler saklanır: ad, soyad, telefon, e-posta, şifre (şifrelenmiş); profil tercihlerin (öğrenim durumu, bölüm, KPSS puanları ve sınav yılı, doğum yılı, sürücü belgesi sınıfları, sertifikalar, iller); takip ettiğin unvan ve kurumlar; kayıtlı ilanların ve bu ilanlardaki başvuru durumların; bildirim izni verdiğin cihazın bildirim adresi. Doğum yılı yalnızca ilanlardaki yaş sınırıyla karşılaştırma için istenir; tam doğum tarihi istenmez. Ad, soyad, telefon, e-posta ve şifre hesap açmak için zorunludur; diğer alanların hepsi isteğe bağlıdır.</p>
+  <p><b>Hesap oluşturursan</b> şu bilgiler saklanır: ad, soyad, telefon, e-posta, şifre (şifrelenmiş); profil tercihlerin (öğrenim durumu, bölüm, KPSS puanları ve sınav yılı, doğum yılı, sürücü belgesi sınıfları, sertifikalar, iller); takip ettiğin unvan ve kurumlar; kayıtlı ilanların ve bu ilanlardaki başvuru durumların; bildirim izni verdiğin cihazın bildirim adresi. Doğum yılı yalnızca ilanlardaki yaş sınırıyla karşılaştırma için istenir; tam doğum tarihi istenmez. Ad, soyad, e-posta ve şifre hesap açmak için zorunludur; telefon ve diğer alanların hepsi isteğe bağlıdır. Telefonunu Hesabım sayfasından silebilirsin.</p>
   <p><b>Kullanım amacı:</b> Bu bilgiler yalnızca hesabını sunmak, ilan şartlarını profilinle karşılaştırmak, sana uygun yeni ilanları ve kaydettiğin ilanların son başvuru hatırlatmalarını e-posta (Brevo) ve anlık bildirimle iletmek için kullanılır. Satılmaz, reklam için paylaşılmaz, profil oluşturma veya otomatik karar için kullanılmaz. Telefon numarasına SMS gönderilmez. Veriler Supabase altyapısında saklanır.</p>
   <p><b>Ziyaret istatistiği:</b> Sitede, hangi sayfaların kaç kez görüntülendiğini saymak için GoatCounter kullanılır. Çerez kullanmaz, IP adresini saklamaz, seni tanımlayan bir bilgi toplamaz ve sitede başka analiz, izleme ya da reklam aracı yoktur. Android uygulamasında ücretsiz kullanıcılara Google AdMob reklamı gösterilir; AdMob, Google'ın politikalarına göre cihaz ve reklam tanımlayıcıları kullanabilir.</p>
   <p><b>Telegram kanalı:</b> Kanal yalnızca herkese açık ilan duyurularını paylaşır; kanal üyeleri hakkında veri toplamayız.</p>

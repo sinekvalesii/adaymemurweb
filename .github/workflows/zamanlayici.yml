@@ -24,6 +24,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       R: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
+        continue-on-error: true
+      - name: Site güncel mi? (3 saattir güncellenmediyse e-posta uyarısı)
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: python3 notify/saglik.py site https://adaymemur.com.tr/data/ilanlar.json
       - name: Yayını tetikle
         run: gh api -X POST "repos/$R/actions/workflows/yayin.yml/dispatches" -f ref=main
       - name: 15 dakika bekle

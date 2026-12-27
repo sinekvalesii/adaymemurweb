@@ -836,7 +836,9 @@ def main(site, base):
         if v: url_listesi.append((f"{base}/{yol}", son(v)))
     # Aylık arşiv ("Aralık 2026 memur alımları" gibi aramalar): bu ay ve geçen ay yayımlanan ilanlar
     bugun_ = date.today()
-    aylar = [(bugun_.year, bugun_.month), ((bugun_.year if bugun_.month > 1 else bugun_.year - 1), (bugun_.month - 1 or 12))]
+    # Son 12 ay (site Kasım 2026'da başladı): eski ay sayfaları silinip 404 vermesin; açık ilanı kalmayan noindex olur
+    aylar = [((bugun_.year * 12 + bugun_.month - 1 - n) // 12, (bugun_.month - 1 - n) % 12 + 1) for n in range(12)]
+    aylar = [x for x in aylar if x >= (2026, 11)]
     ay_link = []
     for yy, aa in aylar:
         onek = f"{yy}-{aa:02d}"
@@ -879,6 +881,26 @@ def main(site, base):
         (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} personel alımı ilanları {yil}",
             f"{ad} tarafından yayımlanan ve başvurusu devam eden {len(v)} ilan: kadrolar, KPSS şartları ve son başvuru tarihleri.", v, gez), encoding="utf-8")
         url_listesi.append((f"{base}/{yol}", son(v))); kurum_link.append((ad, yol, len(v)))
+    # Eşiğin altına düşen kurum ve ilanı kalmayan il sayfaları silinmez: 404 yerine noindex sayfa kalır
+    tum_kurum = defaultdict(int)
+    for i in d["ilanlar"]:
+        if i.get("kurum") and not i.get("duyuru"):
+            tum_kurum[i["kurum"].strip()] += 1
+    for ad, n in tum_kurum.items():
+        yol = f"kurum/{slug(ad)[:80]}.html"
+        if n < 2 or not slug(ad) or (site / yol).exists():
+            continue
+        h = liste_sayfasi(base, yol, f"{ad} personel alımı ilanları {yil}", f"{ad} tarafından yayımlanan güncel kamu ilanları.", kurumlar.get(ad, []), gez)
+        (site / yol).write_text(h if NOINDEX in h else h.replace("</head>", NOINDEX + "</head>", 1), encoding="utf-8")
+    for k, ad in IL.items():
+        yol = f"ilanlar/{slug(ad)}-memur-alimi.html"
+        if not (site / yol).exists():
+            (site / yol).write_text(liste_sayfasi(base, yol, f"{ad} memur ve personel alımı ilanları {yil}", f"{ad} kadrolu güncel kamu ilanları.", [], gez), encoding="utf-8")
+    # GitHub Pages bulunamayan adreslerde bunu 404 koduyla gösterir; her derinlikte çalışsın diye <base> kullanılır
+    (site / "404.html").write_text(sayfa(base, "404.html", "Sayfa bulunamadı | Aday Memur", "Aradığın sayfa kaldırılmış ya da süresi dolmuş olabilir.",
+        f"<h1>Bu sayfa artık yayında değil</h1><p>İlanın süresi dolmuş ve sayfası kaldırılmış olabilir. Güncel ilanlara aşağıdan ulaşabilirsin.</p><p><a href='{base}/ilanlar/'><b>Tüm güncel ilanlar ({len(ilan_aktif)})</b></a></p>"
+        f"<h2>Son eklenen ilanlar</h2><ul class='l'>{''.join(satir(i, base + '/') for i in rss_ilan[:10])}</ul>{gez}",
+        NOINDEX + f'<base href="{base}/">'), encoding="utf-8")
     # Tüm ilanlar sayfasına unvan ve kurum dizini ekle
     dizin = ("<div class='kutu'><b>Kuruma göre</b><div class='etiket'>" + "".join(f"<a href='../{y}'>{e(a)} ({n})</a>" for a, y, n in kurum_link) + "</div></div>") if kurum_link else ""
     if ay_link:

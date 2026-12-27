@@ -93,18 +93,27 @@ def kalan(s):
         return None
 
 
-CSS = """*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#15181d;background:#f6f7f9}
-a{color:#0b57d0}header{background:#15181d;color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700}
-header span{color:#ffd84d}main{max-width:820px;margin:0 auto;padding:20px}h1{font-size:1.6rem;line-height:1.25;margin:.2em 0 .4em}
-.kurum{color:#5b6270;margin:0 0 12px}.kutu{background:#fff;border:1px solid #e3e6eb;border-radius:14px;padding:18px;margin:14px 0}
-.bilgi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.bilgi div span{display:block;color:#5b6270;font-size:.85rem}
-.metin{white-space:pre-wrap}.btn{display:inline-block;padding:12px 18px;border-radius:12px;font-weight:700;text-decoration:none;margin:4px 6px 4px 0}
-.b1{background:#ffd84d;color:#15181d}.b2{background:#15181d;color:#fff}.not{color:#5b6270;font-size:.88rem}
-ul.l{list-style:none;padding:0;margin:0}ul.l li{background:#fff;border:1px solid #e3e6eb;border-radius:12px;padding:12px 14px;margin:8px 0}
-ul.l li a{font-weight:600;text-decoration:none;color:#15181d}ul.l small{display:block;color:#5b6270}
-.etiket{display:flex;flex-wrap:wrap;gap:8px}.etiket a{background:#fff;border:1px solid #e3e6eb;border-radius:20px;padding:4px 12px;text-decoration:none;color:#15181d;font-size:.9rem}
-.kutu h2{margin:0 0 .4em;font-size:1.15rem}.kutu h3{margin:.9em 0 .2em;font-size:1rem}.kutu p{margin:.4em 0}
-.iz{font-size:.85rem;color:#5b6270;margin:0 0 8px}.iz a{color:#5b6270}.uyari{border-left:4px solid #b3261e}footer{max-width:820px;margin:0 auto;padding:20px;color:#5b6270;font-size:.85rem}"""
+# Durağan sayfalar sitenin kendi style.css dosyasını kullanır (aynı üst menü, alt sekme, kart, renk ve koyu tema).
+# Buradakiler yalnızca bu sayfalara özgü ekler; renkler hep style.css değişkenlerinden gelir.
+CSS = """main .kutu{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:var(--golge);overflow-wrap:anywhere}
+main{min-height:60vh}main p.kurum{font-size:15px;margin:0 0 14px}.kutu.bilgi{display:grid}.b1{background:var(--marker);color:#1B1E23;border-color:var(--marker)}.b2{background:var(--sheet);color:var(--ink);border-color:var(--ink)}
+main .btn{min-height:46px;margin:4px 6px 4px 0;font-size:15px;padding:0 16px}ul.l{list-style:none;padding:0;margin:0}ul.l li{margin:0}.kutu ul.l .kart{box-shadow:none}
+main .etiket{display:flex;flex-wrap:wrap;gap:8px;padding:0;border-radius:0;font-size:14px;margin-top:8px}.etiket a{background:var(--chip);border-radius:999px;padding:7px 14px;text-decoration:none;color:var(--ink);font-weight:600}
+.kutu table{overflow-wrap:normal;min-width:440px}.kutu h2{margin:0 0 8px;font-size:18px}.kutu h3{margin:14px 0 4px;font-size:16px}.kutu p{margin:6px 0}.iz{font-size:13px;color:var(--ink3);margin:0 0 8px}.iz a{color:var(--ink2)}.uyari{border-left:4px solid var(--no)!important}
+#kategori{scroll-margin-top:70px}#ub{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px}@media(max-width:760px){#ub{bottom:calc(72px + env(safe-area-inset-bottom))}}"""
+SEKME = [("#/", "☰", "İlanlar"), ("#/uygun", "✓", "Bana Uygun"), ("#/kayitli", "★", "Panelim"), ("#/tercih", "🎯", "Tercih"), ("#/gundem", "◷", "Gündem"), ("#/profil", "👤", "Hesabım")]
+try:
+    import hashlib
+    STIL_V = hashlib.md5((Path(__file__).parent.parent / "site" / "style.css").read_bytes()).hexdigest()[:8]
+except Exception:
+    STIL_V = "1"
+
+
+def ust_menu(kok):
+    k = kok or "./"
+    return (f'<header class="ust"><a class="marka" href="{k}#/"><img src="{kok}favicon.svg" alt=""><b>Aday Memur</b></a><nav>'
+            + "".join(f'<a href="{k}{h}"{" class=on" if n == 0 else ""}><i>{i}</i><span>{ad}</span></a>' for n, (h, i, ad) in enumerate(SEKME))
+            + f'</nav><a id="hesap" class="hesap" href="{k}#/giris">Giriş yap</a><button id="tema" aria-label="Tema">◐</button></header>')
 
 
 def ld(obj):
@@ -120,18 +129,20 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
         adimlar = [("Ana sayfa", "")] + list(iz)
         ek_head += ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": n + 1, "name": ad, "item": f"{base}/{y}"} for n, (ad, y) in enumerate(adimlar)]})
-        kirinti = "<nav class='iz' aria-label='Konum'>" + " › ".join(
+        kirinti = "<div class='iz' role='navigation' aria-label='Konum'>" + " › ".join(
             (f"<a href='{kok}{e(y) or './'}'>{e(ad)}</a>" if n < len(adimlar) - 1 else f"<span>{e(ad)}</span>")
-            for n, (ad, y) in enumerate(adimlar)) + "</nav>"
+            for n, (ad, y) in enumerate(adimlar)) + "</div>"
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(baslik)}</title><meta name="description" content="{e(aciklama)}"><link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aday Memur"><meta property="og:title" content="{e(baslik)}">
 <meta property="og:description" content="{e(aciklama)}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(base)}/og.png">
-<meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
-<link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
+<meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#F4F6F9">
+<link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><link rel="stylesheet" href="{kok}style.css?v={STIL_V}"><style>{CSS}</style>
+<script>try{{var t=JSON.parse(localStorage.getItem("am_tema"));if(t===null)t=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("koyu",t);document.querySelector("meta[name=theme-color]").content=t?"#0F1115":"#F4F6F9"}}catch(e){{}}</script>{ek_head}</head><body>{ust_menu(kok)}<main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}sozlesmeli-personel-4b-nedir.html">Sözleşmeli personel (4/B)</a> · <a href="{kok}memur-izinleri.html">Memur izinleri</a> · <a href="{kok}memurluktan-istifa.html">Memurluktan istifa</a> · <a href="{kok}memur-disiplin-cezalari.html">Disiplin cezaları</a> · <a href="{kok}guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html">Güvenlik soruşturması</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}sozlesmeli-personel-4b-nedir.html">Sözleşmeli personel (4/B)</a> · <a href="{kok}memur-izinleri.html">Memur izinleri</a> · <a href="{kok}memurluktan-istifa.html">Memurluktan istifa</a> · <a href="{kok}memur-disiplin-cezalari.html">Disiplin cezaları</a> · <a href="{kok}guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html">Güvenlik soruşturması</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:inherit;font-size:18px">×</button></div>
 <script>(function(){{try{{if(!/Android/i.test(navigator.userAgent)||/; wv\\)/.test(navigator.userAgent)||localStorage.getItem("am_ub"))return;var b=document.getElementById("ub"),a=document.getElementById("ub-a");a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.selcukyus.adaymemur;S.browser_fallback_url="+encodeURIComponent("{PLAY}&referrer=utm_source%3Dsite%26utm_medium%3Dbanner")+";end";b.style.display="flex";document.getElementById("ub-x").onclick=function(){{b.style.display="none";try{{localStorage.setItem("am_ub","1")}}catch(e){{}}}};}}catch(e){{}}}})();</script>
+<script>(function(){{var h=document.documentElement;document.getElementById("tema").onclick=function(){{var k=h.classList.toggle("koyu");try{{localStorage.setItem("am_tema",JSON.stringify(k))}}catch(e){{}}}};try{{if(Object.keys(localStorage).some(function(k){{return/^sb-.*-auth-token$/.test(k)}}))document.getElementById("hesap").textContent="Hesabım"}}catch(e){{}}}})();</script>
 <script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
 
@@ -140,10 +151,17 @@ def iller(i):
 
 
 def satir(i, kok):
+    """Ana sayfadaki ilan kartıyla aynı görünüm."""
     k = kalan(i.get("sonBasvuru"))
-    son = f"Son başvuru {tarih(i['sonBasvuru'])}" + (f" · {k} gün kaldı" if k and k > 0 else " · son gün bugün" if k == 0 else "") if i.get("sonBasvuru") else ""
-    alt = " · ".join(x for x in [i.get("kurum"), iller(i), son] if x)
-    return f'<li><a href="{kok}ilan/{e(i["id"])}.html">{e(i["baslik"])}</a><small>{e(alt)}</small></li>'
+    son = "" if k is None else "Süresi doldu" if k < 0 else "Son gün bugün" if k == 0 else f"{k} gün kaldı"
+    bas = "".join(w[0] for w in [w for w in (i.get("kurum") or i["baslik"]).split() if len(w) > 2][:2]).replace("i", "İ").upper()
+    yer = i.get("iller") or []
+    yer = ", ".join(IL.get(x, x) for x in yer[:3]) + ("…" if len(yer) > 3 else "") if yer else "Türkiye geneli"
+    tur = TUR.get(i.get("tur") or "diger", TUR["diger"])[0] if i.get("tur") != "diger" else ""
+    cip = [tur, f"{i['kadro']} kadro" if i.get("kadro") else ""] + [f"{x['tur']} ≥ {x['min']}" if x.get("min") else x["tur"] for x in (i.get("kpss") or []) if x.get("tur")] + [EG.get(x, x) for x in (i.get("egitim") or [])]
+    return (f'<li><a class="kart" href="{kok}ilan/{e(i["id"])}.html"><div class="ust1"><div class="logo">{e(bas)}</div><div><div class="kurum">{e(i.get("kurum"))}</div><div class="kurum">{e(yer)}</div></div></div>'
+            f'<div class="bas">{e(i["baslik"])}</div><div class="cipler">{"".join(f"<span class=cip>{e(c)}</span>" for c in cip if c)}</div>'
+            f'<div class="alt1"><span class="son{" acil" if k is not None and k <= 2 else ""}">{son}</span><span class="son">{("Son başvuru " + e(tarih(i["sonBasvuru"]))) if i.get("sonBasvuru") else ""}</span></div></a></li>')
 
 
 JP_NEDEN = defaultdict(int)
@@ -237,7 +255,7 @@ def ilan_sayfasi(i, metin, base, benzer=()):
              ("Başvuru başlangıcı", tarih(i.get("basvuruBaslangic")) if i.get("basvuruBaslangic") else None), ("Son başvuru", son),
              ("Süre uzatımı", f"{tarih((i.get('uzatma') or {}).get('eski')) or 'Önceki tarih'} → {tarih(i['uzatma']['yeni'])}" if (i.get("uzatma") or {}).get("yeni") else None)]
     govde = f"""<h1>{e(i['baslik'])}</h1><p class="kurum">{e(i.get('kurum'))} · {e(iller(i))}</p>
-{''.join(f'<div class="kutu" style="border-left:4px solid #b3261e"><b>{"⚠ Bu ilanla ilgili iptal duyurusu yayımlandı" if d.get("tip") == "iptal" else "Bu ilan için düzeltme duyurusu yayımlandı"}</b> ({e(tarih(d.get("tarih")))}). Duyuru ilanın tamamını ya da bazı kadroları kapsayabilir. <a href="{e(d.get("url"))}" rel="nofollow noopener" target="_blank">Duyuruyu aç ↗</a></div>' for d in (i.get("duyurular") or []))}
+{''.join(f'<div class="kutu" style="border-left:4px solid var(--no)"><b>{"⚠ Bu ilanla ilgili iptal duyurusu yayımlandı" if d.get("tip") == "iptal" else "Bu ilan için düzeltme duyurusu yayımlandı"}</b> ({e(tarih(d.get("tarih")))}). Duyuru ilanın tamamını ya da bazı kadroları kapsayabilir. <a href="{e(d.get("url"))}" rel="nofollow noopener" target="_blank">Duyuruyu aç ↗</a></div>' for d in (i.get("duyurular") or []))}
 {'<div class="kutu"><b>Bu bir duyurudur.</b> Yeni bir başvuru ilanı değildir; kurumun daha önce yayımladığı bir ilanla ilgilidir.</div>' if i.get("duyuru") else ''}
 <div class="kutu bilgi">{''.join(f'<div><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in bilgi if b)}</div>
 <p><a class="btn b1" href="{e(i.get('url'))}" rel="nofollow noopener" target="_blank">Resmî ilanı aç ↗</a>
@@ -685,7 +703,7 @@ def taban_sayfasi(site, base):
              "Aynı unvan farklı kurum ve illerde çok farklı puanlarla dolabilir; tablodaki en düşük taban, o unvanın en kolay dolduğu kadroyu gösterir. "
              "Puanınla tek tek hangi kadrolara yerleşebileceğini görmek için <a href='./#/tercih'>KPSS tercih asistanını</a> kullan. Puan türlerinin ne anlama geldiği <a href='kpss-puan-turleri.html'>KPSS puan türleri</a> rehberinde.</p></div>"
              + "".join(bolumler) +
-             "<style>table th,table td{padding:6px 8px;border-bottom:1px solid #e3e6eb}</style>"
+             "<style>table th,table td{padding:6px 8px;border-bottom:1px solid var(--line)}</style>"
              + sss_html([("KPSS taban puanları her dönem aynı mı?", "Hayır. Taban puanlar her tercih döneminde kontenjana, aday sayısına ve tercihlere göre değişir. Önceki dönemin puanları yalnızca fikir verir, yerleşmeyi garanti etmez."),
                          ("Taban puanlar nereden alınıyor?", f"ÖSYM'nin her KPSS yerleştirmesinden sonra yayımladığı 'en küçük ve en büyük puanlar' tablolarından. Bu sayfa {e(donem_yazi)} tablolarından otomatik üretilir."),
                          ("Taban puanım yetiyorsa nereden tercih yaparım?", "Merkezi yerleştirme tercihleri ÖSYM'nin tercih kılavuzu yayımlandıktan sonra ÖSYM AİS üzerinden yapılır. Adım adım anlatım için <a href='kpss-tercih-nasil-yapilir.html'>KPSS tercihi nasıl yapılır?</a> rehberine bak. Kurumların kendi ilanları için <a href='ilanlar/kpss-ilanlari.html'>KPSS ilanları</a> sayfasına bak.")])

@@ -33,6 +33,11 @@ jobs:
         run: python3 notify/saglik.py site https://adaymemur.com.tr/data/ilanlar.json
       - name: Yayını tetikle
         run: gh api -X POST "repos/$R/actions/workflows/yayin.yml/dispatches" -f ref=main
+      - name: Bekçi çalışmıyorsa başlat
+        continue-on-error: true
+        run: |
+          n=$(gh api "repos/$R/actions/workflows/bekci.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          [ "$n" != "0" ] || gh api -X POST "repos/$R/actions/workflows/bekci.yml/dispatches" -f ref=main
       - name: 15 dakika bekle
         run: sleep 840
       - name: Zamanlayıcıyı yeniden başlat

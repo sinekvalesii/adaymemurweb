@@ -1,0 +1,39 @@
+# Zamanlayıcı GitHub kaynaklı bir takılmayla durursa yeniden başlatır; Zamanlayıcı da Bekçi'yi kontrol eder.
+# GitHub'ın kendi cron'u bazen saatlerce çalışmadığı için tek başına yedek olarak yetmiyor.
+name: Bekçi
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 * * * *"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: bekci
+  cancel-in-progress: true
+
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: 25 dakika arayla iki kez bak
+        run: |
+          for t in 1 2; do
+            n=$(gh api "repos/$R/actions/workflows/zamanlayici.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo hata)
+            if [ "$n" = "0" ]; then
+              echo "Zamanlayıcı durmuş, yeniden başlatılıyor"
+              gh api -X POST "repos/$R/actions/workflows/zamanlayici.yml/dispatches" -f ref=main || true
+            else
+              echo "Zamanlayıcı çalışıyor ($n)"
+            fi
+            sleep 1500
+          done
+      - name: Bekçi'yi yeniden başlat
+        if: always()
+        run: gh api -X POST "repos/$R/actions/workflows/bekci.yml/dispatches" -f ref=main

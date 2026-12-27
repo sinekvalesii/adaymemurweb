@@ -19,7 +19,7 @@
 <link rel="icon" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="style.css?v=1797748968">
+<link rel="stylesheet" href="style.css?v=1798405604">
 </head>
 <body>
 <header class="ust">
@@ -43,10 +43,11 @@
   Aday Memur bağımsız bir sitedir; hiçbir kamu kurumuyla bağlantısı yoktur, başvuru almaz. İlan özetleri resmî metinlerden otomatik çıkarılır; başvurmadan önce şartları resmî ilan metninden doğrula.
   <br>Kaynaklar: Cumhurbaşkanlığı Kariyer Kapısı · ilan.gov.tr · İŞKUR · ÖSYM &nbsp;·&nbsp; <a href="#/gizlilik">Gizlilik</a> &nbsp;·&nbsp; Yapım: selcukyus
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=1797748968"></script>
-<script src="app.js?v=1797748968"></script>
-<script>window.goatcounter={path:function(p){return location.pathname+(location.hash||"")}};addEventListener("hashchange",function(){window.goatcounter.count&&window.goatcounter.count({path:location.pathname+location.hash})});</script>
+<script src="supabase-2.121.0.js"></script>
+<script src="config.js?v=1798405604"></script>
+<script src="app.js?v=1798405604"></script>
+<script>/* Yalnızca bilinen sayfa yolları sayılır: giriş/şifre bağlantılarındaki belirteçler sayaca asla gitmez */
+window.goatcounter={path:function(){var h=location.hash;return location.pathname+(/^#\/([a-z]*|ilan\/[\w%.-]+)$/.test(h)?h:"")}};addEventListener("hashchange",function(){window.goatcounter.count&&window.goatcounter.count({path:window.goatcounter.path()})});</script>
 <script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

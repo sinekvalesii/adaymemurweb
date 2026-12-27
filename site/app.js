@@ -94,6 +94,7 @@ function icsIndir(list, ad = "aday-memur-basvurular.ics") {
 const profilVar = () => profil.egitim || Object.keys(profil.puanlar||{}).length || profil.bolum;
 const D_AD = {iptal:"İptal duyurusu", duzeltme:"Düzeltme duyurusu", uzatma:"Süre uzatımı duyurusu"};
 const BUGUN = () => new Date(Date.now() + 3*36e5).toISOString().slice(0,10);
+const ertesi = s => new Date(Date.parse(s + "T12:00:00Z") + 864e5).toISOString().slice(0,10).replace(/-/g,"");
 const acilmadi = i => !!i.basvuruBaslangic && i.basvuruBaslangic > BUGUN();
 const kisaT = s => new Date(s).toLocaleDateString("tr-TR", {day:"numeric", month:"short"});
 const aktifler = () => ILANLAR.filter(i => { const k = kalan(i.sonBasvuru); return k === null || k >= 0; });
@@ -131,6 +132,7 @@ function filtrele(list) {
     if (filtre.egitim && i.egitim.length && !i.egitim.includes(filtre.egitim)) return false;
     if (filtre.il && i.iller.length && !i.iller.includes(filtre.il)) return false;
     if (filtre.puanTuru && i.kpssGerekli !== false) { const x = i.kpss.find(k => k.tur === filtre.puanTuru); if (!x) return false; if (filtre.puan && x.min && x.min > +filtre.puan) return false; }
+    else if (filtre.puan && i.kpssGerekli !== false && i.kpss.length && i.kpss.every(x => x.min && x.min > +filtre.puan)) return false;
     if (t.length) { const h = katla([i.baslik, i.kurum, (i.unvanlar||[]).join(" "), i.iller.map(x=>IL[x]).join(" "), TUR[i.tur], i.ozet].join(" ")); if (!t.every(w => h.includes(w))) return false; }
     return true;
   });
@@ -151,8 +153,11 @@ function vIlanlar() {
   <select id="f-puanTuru">${secenek(Object.fromEntries(PUAN.map(p=>[p,"KPSS "+p])), filtre.puanTuru, "Puan türü")}</select>
   <input id="f-puan" type="number" inputmode="decimal" step="0.01" placeholder="Puanın" style="width:110px" value="${esc(filtre.puan)}">
   <select id="f-siralama">${secenek({sonGun:"Son başvurusu yakın",kadro:"En çok kadro"}, filtre.siralama, "En yeni")}</select></div>${banner()}<a class="banner tercih-b" href="#/tercih"><span class="b-ikon">🎯</span><div><b>KPSS tercih asistanı</b><small>Puanınla yerleşebileceğin kadroları gör, tercih listeni hazırla</small></div><em>Aç →</em></a><div id="liste"></div>`;
-  const ciz = () => { const l = filtrele(ILANLAR); $("#liste").innerHTML = l.length ? l.slice(0,300).map(i => kart(i, profilVar() ? uygunluk(i, profil) : null)).join("") : `<p class="bos">Bu filtrelere uyan ilan yok.</p>`; };
-  for (const k of Object.keys(filtre)) { const el = $("#f-" + k); if (el) el.addEventListener("input", () => { filtre[k] = el.value; ciz(); }); }
+  let adet = 60;
+  const ciz = () => { const l = filtrele(ILANLAR);
+    $("#liste").innerHTML = l.length ? l.slice(0, adet).map(i => kart(i, profilVar() ? uygunluk(i, profil) : null)).join("") + (l.length > adet ? `<button class="b genis" id="daha">Daha fazla göster (${l.length - adet} ilan)</button>` : "") : `<p class="bos">Bu filtrelere uyan ilan yok.</p>`;
+    const d = $("#daha"); if (d) d.onclick = () => { adet += 60; ciz(); }; };
+  for (const k of Object.keys(filtre)) { const el = $("#f-" + k); if (el) el.addEventListener("input", () => { filtre[k] = el.value; adet = 60; ciz(); }); }
   ciz();
 }
 function banner() {
@@ -238,7 +243,7 @@ async function vIlan(id) {
     <button class="btn ikincil ${kayitli?"secili":""}" id="kaydet" aria-pressed="${kayitli}">${kayitli ? "★ Kaydedildi" : "☆ Kaydet"}</button><button class="btn ikincil paylas-btn" id="paylas" aria-label="Paylaş" title="Paylaş">↗</button></div>
     ${i.duyuru ? "" : `<div class="durum-sec"><span>Başvuru durumum</span><select id="d-sec"><option value="">—</option>${Object.entries(DURUM).map(([v, a]) => `<option value="${v}" ${basvuru(i.id)===v?"selected":""}>${a}</option>`).join("")}</select></div>
     <div class="arac ikili"><button class="b ${(profil.kurumlar||[]).includes(i.kurum)?"":"ana"}" id="kurum-t">${(profil.kurumlar||[]).includes(i.kurum) ? "✓ Kurum takipte" : "🏛 Bu kurumu takip et"}</button><button class="b" id="kars">${KARS.includes(i.id) ? "✓ Karşılaştırmada" : "⚖ Karşılaştır"}</button></div>`}
-    ${i.sonBasvuru ? `<a class="takvim" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Son başvuru: " + i.baslik)}&dates=${i.sonBasvuru.replace(/-/g,"")}/${i.sonBasvuru.replace(/-/g,"")}">📅 Son başvuruyu takvime ekle</a>` : ""}</div>
+    ${i.sonBasvuru ? `<a class="takvim" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Son başvuru: " + i.baslik)}&dates=${i.sonBasvuru.replace(/-/g,"")}/${ertesi(i.sonBasvuru)}">📅 Son başvuruyu takvime ekle</a>` : ""}</div>
     ${i.uzatma ? `<div class="panel uyari-kart uzatma"><b>Başvuru süresi uzatıldı</b><p>Son başvuru ${i.uzatma.eski ? tarih(i.uzatma.eski) + " yerine " : ""}<b>${tarih(i.uzatma.yeni)}</b> oldu.${i.uzatma.url ? ` <a href="${esc(i.uzatma.url)}" target="_blank" rel="noopener">Uzatma duyurusu ↗</a>` : ""}</p></div>` : ""}
     ${i.duyuru ? `<div class="panel uyari-kart"><b>Bu bir ${esc((D_AD[i.duyuru] || "duyuru").toLocaleLowerCase("tr"))}</b><p>Yeni bir başvuru ilanı değildir; kurumun daha önce yayımladığı bir ilanla ilgilidir. Ayrıntılar için resmî duyuruyu oku.</p></div>` : ""}
     ${(i.duyurular || []).map(d => `<div class="panel uyari-kart ${d.tip === "iptal" ? "iptal" : ""}"><b>${d.tip === "iptal" ? "⚠ Bu ilanla ilgili iptal duyurusu yayımlandı" : "Bu ilan için düzeltme duyurusu yayımlandı"}</b><p>${tarih(d.tarih)} tarihli duyuru${d.tip === "iptal" ? " ilanın tamamını ya da yalnızca bazı kadroları kapsayabilir" : " şartları veya kadroları değiştirmiş olabilir"}. Başvurmadan önce mutlaka oku. <a href="${esc(d.url)}" target="_blank" rel="noopener">Duyuruyu aç ↗</a></p></div>`).join("")}
@@ -301,17 +306,28 @@ function ustHesap() {
   el.textContent = KULLANICI ? (HESAP?.ad || "Hesabım") : "Giriş yap";
   el.href = KULLANICI ? "#/profil" : "#/giris";
 }
+/** Hesaptan çıkınca hesap verisinin bu cihazdaki kopyası silinir (ortak bilgisayarda başkasına kalmasın). */
+function yerelTemizle() {
+  KULLANICI = HESAP = null; kayit = []; KARS = []; profil = {egitim:"", bolum:"", puanlar:{}, iller:[]};
+  ["am_profil", "am_kayit", "am_kars", "am_hz", "am_tercih", "am_sahip"].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+  tListe = []; tFiltre = null; sayac();
+}
 async function hesapYukle() {
   const {data:{user}} = await db.auth.getUser(); KULLANICI = user;
   if (!user) { HESAP = null; ustHesap(); return; }
   let {data} = await db.from("profiller").select("*").eq("id", user.id).maybeSingle();
+  const yeniHesap = !data;
   if (!data) { // ilk giriş: kayıtta girilen bilgilerle hesabı oluştur
     const m = user.user_metadata || {};
     const satir = {id:user.id, ad:m.ad || "", soyad:m.soyad || "", telefon:m.telefon || "", eposta:user.email, profil, kayit};
     const r = await db.from("profiller").insert(satir).select().maybeSingle(); data = r.data;
   }
   HESAP = data;
-  if (data) { profil = Object.assign({egitim:"", bolum:"", puanlar:{}, iller:[]}, data.profil || {}); kayit = data.kayit || []; yaz("am_profil", profil); yaz("am_kayit", kayit); }
+  if (data) { const yerel = profil; profil = Object.assign({egitim:"", bolum:"", puanlar:{}, iller:[]}, data.profil || {}); const ykl = kayit, ybas = yerel.basvuru || {}; kayit = data.kayit || [];
+    // Hesapsızken bu cihazda kaydedilen ilanlar ve başvuru durumları girişte kaybolmaz, hesaba eklenir
+    if (!oku("am_sahip", "") && !yeniHesap && (ykl.some(x => !kayit.includes(x)) || Object.keys(ybas).some(x => !(profil.basvuru||{})[x]))) {
+      kayit = [...new Set([...kayit, ...ykl])]; profil.basvuru = {...ybas, ...(profil.basvuru||{})}; await hesapGuncelle({kayit, profil}); }
+    yaz("am_sahip", user.id); yaz("am_profil", profil); yaz("am_kayit", kayit); }
   ustHesap(); sayac();
 }
 const hesapGuncelle = alan => KULLANICI && HESAP ? db.from("profiller").update({...alan, guncelleme:new Date().toISOString()}).eq("id", KULLANICI.id).then(r => { if (!r.error) Object.assign(HESAP, alan); return r; }) : Promise.resolve({});
@@ -369,7 +385,7 @@ function vProfil() {
   const H = HESAP || {}, pushVar = !!H.push;
   $("#ana").innerHTML = `<h1>Merhaba ${esc(H.ad || "")}</h1><p class="alt">${esc(H.eposta || KULLANICI.email)} · <a href="#" id="cikis">Çıkış yap</a></p>
   <div class="panel"><h2>Bildirimler</h2><p>Sana uygun yeni bir ilan yayımlandığı anda e-posta${pushVar ? " ve bu cihaza anlık bildirim" : ""} gönderilir.</p>
-  <label class="satir"><input type="checkbox" id="b-eposta" ${H.bildirim !== false ? "checked" : ""}> E-posta bildirimi (${esc(H.eposta || "")})</label>
+  <label class="satir"><input type="checkbox" id="b-eposta" ${H.bildirim !== false ? "checked" : ""}> Bildirimler açık: e-posta (${esc(H.eposta || "")}) ve anlık bildirim</label>
   <div class="arac"><button class="b ${pushVar ? "" : "ana"}" id="b-push">${pushVar ? "Anlık bildirim açık ✓ (yenile)" : "Bu cihazda anlık bildirimi aç"}</button></div>
   <p class="not">iPhone'da anlık bildirim için siteyi önce Paylaş → “Ana Ekrana Ekle” ile kur.</p><div class="durum" id="b-durum"></div></div>
   <div class="panel"><h2>Profilim</h2><div class="izgara">
@@ -396,7 +412,7 @@ function vProfil() {
     $("#takipler").querySelectorAll(".sil").forEach(b => b.onclick = async () => { if (b.dataset.t) profil.takip = profil.takip.filter(x => x.id !== b.dataset.t); else profil.acilis = profil.acilis.filter(x => x !== b.dataset.a); await profilKaydet(); takipCiz(); });
   };
   takipCiz();
-  $("#cikis").onclick = async e => { e.preventDefault(); await db.auth.signOut(); KULLANICI = HESAP = null; ustHesap(); location.hash = "#/"; };
+  $("#cikis").onclick = async e => { e.preventDefault(); await db.auth.signOut(); yerelTemizle(); ustHesap(); location.hash = "#/"; };
   $("#p-kaydet").onclick = async () => {
     const p = {...profil, egitim:$("#p-egitim").value, bolum:$("#p-bolum").value.trim(), puanlar:{}, iller:[...secili],
       kpssYili: $("#p-kyil").value ? +$("#p-kyil").value : null, dogumYili: +$("#p-dyil").value || null, sertifikalar: $("#p-ser").value.trim(),
@@ -405,9 +421,10 @@ function vProfil() {
     profil = p; const r = await profilKaydet(); if (r.error) return yazD("#p-durum", "Kaydedilemedi: " + r.error.message, 1);
     yazD("#p-durum", "✓ Profil kaydedildi."); setTimeout(() => location.hash = "#/uygun", 700);
   };
-  $("#b-eposta").onchange = async e => { const r = await hesapGuncelle({bildirim:e.target.checked}); yazD("#b-durum", r.error ? r.error.message : e.target.checked ? "✓ E-posta bildirimi açık." : "E-posta bildirimi kapatıldı.", !!r.error); };
+  $("#b-eposta").onchange = async e => { const r = await hesapGuncelle({bildirim:e.target.checked}); yazD("#b-durum", r.error ? r.error.message : e.target.checked ? "✓ Bildirimler açık." : "E-posta ve anlık bildirimler kapatıldı.", !!r.error); };
   $("#b-push").onclick = async () => {
-    if (Notification?.permission === "denied") return yazD("#b-durum", "Bildirimler tarayıcıda engelli. Adres çubuğundaki kilit simgesinden izin ver.", 1);
+    if (!("PushManager" in window)) return yazD("#b-durum", /iphone|ipad/i.test(navigator.userAgent) ? "iPhone'da önce Paylaş → “Ana Ekrana Ekle” ile kur, sonra oradan açıp tekrar dene." : "Bu tarayıcı anlık bildirimi desteklemiyor.", 1);
+    if (window.Notification?.permission === "denied") return yazD("#b-durum", "Bildirimler tarayıcıda engelli. Adres çubuğundaki kilit simgesinden izin ver.", 1);
     let s = null; try { s = await pushAboneligi(); } catch {}
     if (!s) return yazD("#b-durum", "Bildirim izni verilmedi.", 1);
     const r = await hesapGuncelle({push:s.toJSON()}); if (r.error) return yazD("#b-durum", r.error.message, 1);
@@ -416,7 +433,7 @@ function vProfil() {
   $("#h-sil").onclick = async () => {
     if (!confirm("Hesabın, profilin ve takiplerin kalıcı olarak silinecek. Emin misin?")) return;
     const r = await db.rpc("hesap_sil"); if (r.error) return yazD("#h-durum", "Silinemedi: " + r.error.message, 1);
-    await db.auth.signOut(); KULLANICI = HESAP = null; localStorage.removeItem("am_profil"); ustHesap(); location.hash = "#/"; toast("Hesabın silindi", "Tüm verilerin kaldırıldı.");
+    await db.auth.signOut(); yerelTemizle(); ustHesap(); location.hash = "#/"; toast("Hesabın silindi", "Tüm verilerin kaldırıldı.");
   };
   $("#h-kaydet").onclick = async () => {
     const ad = $("#h-ad").value.trim(), soyad = $("#h-soyad").value.trim(), tel = $("#h-tel").value;
@@ -475,9 +492,9 @@ async function vSifre() {
 }
 function vGizlilik() {
   $("#ana").innerHTML = `<h1>Gizlilik ve <span class="vurgu">hesap silme</span></h1>
-  <div class="panel"><h2>Aday Memur — toplanan veriler</h2><p>Bu metin Aday Memur internet sitesi (adaymemur.com.tr), Aday Memur Android uygulaması ve Aday Memur Telegram kanalı (geliştirici: selcukyus) için geçerlidir. Son güncelleme: 20 Aralık 2026.</p>
-  <p><b>Hesapsız kullanım:</b> İlanlara hesapsız bakabilirsin. Profil bilgilerin, kayıtlı ilanların, başvuru durumların, karşılaştırma listen ve hazırlık listesi işaretlerin yalnızca kendi cihazında (tarayıcı belleği / uygulama verisi) tutulur, bize gönderilmez.</p>
-  <p><b>Hesap oluşturursan</b> şu bilgiler saklanır: ad, soyad, telefon, e-posta, şifre (şifrelenmiş); profil tercihlerin (öğrenim durumu, bölüm, KPSS puanları ve sınav yılı, doğum yılı, sürücü belgesi sınıfları, sertifikalar, iller); takip ettiğin unvan ve kurumlar; kayıtlı ilanların ve bu ilanlardaki başvuru durumların; bildirim izni verdiğin cihazın bildirim adresi. Doğum yılı yalnızca ilanlardaki yaş sınırıyla karşılaştırma için istenir; tam doğum tarihi istenmez. Bu alanların hepsi isteğe bağlıdır.</p>
+  <div class="panel"><h2>Aday Memur — toplanan veriler</h2><p>Bu metin Aday Memur internet sitesi (adaymemur.com.tr), Aday Memur Android uygulaması ve Aday Memur Telegram kanalı (geliştirici: selcukyus) için geçerlidir. Son güncelleme: 28 Aralık 2026.</p>
+  <p><b>Hesapsız kullanım:</b> İlanlara hesapsız bakabilirsin. Profil bilgilerin, kayıtlı ilanların, başvuru durumların, karşılaştırma listen ve hazırlık listesi işaretlerin yalnızca kendi cihazında (tarayıcı belleği / uygulama verisi) tutulur, bize gönderilmez. <b>İstisna:</b> Android uygulaması, anlık bildirim gönderebilmek için cihazın bildirim adresini ve eşleştirme bilgilerini (öğrenim, bölüm, KPSS puanları, iller, takipler) hesap açmasan da sunucumuza kaydeder. 1.3.0 sürümünden itibaren bu yalnızca Pro kullanıcıda ve bildirimler açıkken yapılır. Bu kaydın silinmesini aşağıdaki e-posta adresinden isteyebilirsin.</p>
+  <p><b>Hesap oluşturursan</b> şu bilgiler saklanır: ad, soyad, telefon, e-posta, şifre (şifrelenmiş); profil tercihlerin (öğrenim durumu, bölüm, KPSS puanları ve sınav yılı, doğum yılı, sürücü belgesi sınıfları, sertifikalar, iller); takip ettiğin unvan ve kurumlar; kayıtlı ilanların ve bu ilanlardaki başvuru durumların; bildirim izni verdiğin cihazın bildirim adresi. Doğum yılı yalnızca ilanlardaki yaş sınırıyla karşılaştırma için istenir; tam doğum tarihi istenmez. Ad, soyad, telefon, e-posta ve şifre hesap açmak için zorunludur; diğer alanların hepsi isteğe bağlıdır.</p>
   <p><b>Kullanım amacı:</b> Bu bilgiler yalnızca hesabını sunmak, ilan şartlarını profilinle karşılaştırmak, sana uygun yeni ilanları ve kaydettiğin ilanların son başvuru hatırlatmalarını e-posta (Brevo) ve anlık bildirimle iletmek için kullanılır. Satılmaz, reklam için paylaşılmaz, profil oluşturma veya otomatik karar için kullanılmaz. Telefon numarasına SMS gönderilmez. Veriler Supabase altyapısında saklanır.</p>
   <p><b>Ziyaret istatistiği:</b> Sitede, hangi sayfaların kaç kez görüntülendiğini saymak için GoatCounter kullanılır. Çerez kullanmaz, IP adresini saklamaz, seni tanımlayan bir bilgi toplamaz ve sitede başka analiz, izleme ya da reklam aracı yoktur. Android uygulamasında ücretsiz kullanıcılara Google AdMob reklamı gösterilir; AdMob, Google'ın politikalarına göre cihaz ve reklam tanımlayıcıları kullanabilir.</p>
   <p><b>Telegram kanalı:</b> Kanal yalnızca herkese açık ilan duyurularını paylaşır; kanal üyeleri hakkında veri toplamayız.</p>
@@ -596,6 +613,7 @@ tema();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 (async () => {
   const q = new URLSearchParams(location.search).get("iptal");
+  if (q) history.replaceState(null, "", location.pathname + location.hash); // abonelik kodu adreste ve istatistikte kalmasın
   try { const d = await (await fetch("data/ilanlar.json", {cache:"no-cache"})).json(); ILANLAR = d.ilanlar; IPTALLER = d.iptaller || []; GUNCEL = d.guncelleme; }
   catch { $("#ana").innerHTML = `<p class="bos">İlanlar yüklenemedi. İnternet bağlantını kontrol et.</p>`; }
   try { await hesapYukle(); } catch {}

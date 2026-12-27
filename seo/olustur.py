@@ -59,9 +59,10 @@ NOINDEX = '<meta name="robots" content="noindex, follow">'
 # İlan sayfalarından il, kurum ve tür sayfalarına iç bağlantı için (main() doldurur)
 BAG = {"il": set(), "kurum": {}}
 # Rehber sayfalarının içeriğinin son değiştiği gün (site haritasında lastmod; her yayında bugünün tarihi verilmez)
-REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-26", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
+REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-26", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-27",
                 "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-24",
-                "kpss-tercih-nasil-yapilir.html": "2026-12-24", "kpss-olmadan-memur-olunur-mu.html": "2026-12-25"}
+                "kpss-tercih-nasil-yapilir.html": "2026-12-24", "kpss-olmadan-memur-olunur-mu.html": "2026-12-25",
+                "sozlesmeli-personel-4b-nedir.html": "2026-12-27"}
 
 
 def slug(s):
@@ -127,7 +128,7 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#15181d">
 <link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><style>{CSS}</style>{ek_head}</head><body><header><a href="{kok}./">Aday<span>Memur</span></a></header><main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}sozlesmeli-personel-4b-nedir.html">Sözleşmeli personel (4/B)</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub" style="display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:#15181d;color:#fff;border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:#fff;font-size:18px">×</button></div>
 <script>(function(){{try{{if(!/Android/i.test(navigator.userAgent)||/; wv\\)/.test(navigator.userAgent)||localStorage.getItem("am_ub"))return;var b=document.getElementById("ub"),a=document.getElementById("ub-a");a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.selcukyus.adaymemur;S.browser_fallback_url="+encodeURIComponent("{PLAY}&referrer=utm_source%3Dsite%26utm_medium%3Dbanner")+";end";b.style.display="flex";document.getElementById("ub-x").onclick=function(){{b.style.display="none";try{{localStorage.setItem("am_ub","1")}}catch(e){{}}}};}}catch(e){{}}}})();</script>
 <script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
 
@@ -424,7 +425,7 @@ KADRO_TURLERI = """<h1>4/A, 4/B, 4/C ve 4/D nedir? Memur, sözleşmeli personel,
 <p>Asli ve sürekli kamu görevlerini yürüten kadrolu memurlardır. Memurluğa ilk atananlar önce <a href="aday-memur-nedir.html">aday memur</a> olur, adaylığı tamamlayınca asli memurluğa geçer. Başvuru için <a href="memur-olma-sartlari.html">memur olma şartları</a> aranır; alım çoğunlukla KPSS puanıyla yapılır.</p>
 <p><a href="ilanlar/memur-alimi.html">Güncel memur alımı ilanları</a></p></div>
 <div class="kutu"><h2>4/B: Sözleşmeli personel</h2>
-<p>Zorunlu durumlarda, özel uzmanlık isteyen ya da belirli süreli işlerde kurumların sözleşmeyle çalıştırdığı personeldir. Sözleşmeli personel işçi sayılmaz. Alımlar çoğunlukla KPSS puanıyla yapılır; şartlar ve hakların ayrıntısı ilgili mevzuatta ve ilanda yazar.</p>
+<p>Zorunlu durumlarda, özel uzmanlık isteyen ya da belirli süreli işlerde kurumların sözleşmeyle çalıştırdığı personeldir. Sözleşmeli personel işçi sayılmaz. Alımlar çoğunlukla KPSS puanıyla yapılır. 7433 sayılı Kanun'la Cumhurbaşkanınca belirlenen unvanlarda aynı kurumda 3 yılını dolduranlar talep ederse memur kadrosuna atanır. Kadroya geçiş, fesih, 1 yıl bekleme kuralı ve tayin için <a href="sozlesmeli-personel-4b-nedir.html">Sözleşmeli personel (4/B) nedir?</a> rehberine bak.</p>
 <p><a href="ilanlar/sozlesmeli-personel-alimi.html">Güncel sözleşmeli personel alımı ilanları</a></p></div>
 <div class="kutu"><h2>4/C: Geçici personel</h2>
 <p>Bir yıldan az süren ya da mevsimlik hizmetlerde çalıştırılan geçici personeldir. Geçici personel de işçi sayılmaz. Bu statüye bugün dışarıdan yeni alım çok nadir yapılır.</p></div>
@@ -433,10 +434,62 @@ KADRO_TURLERI = """<h1>4/A, 4/B, 4/C ve 4/D nedir? Memur, sözleşmeli personel,
 <p><a href="ilanlar/isci-alimi.html">Güncel işçi alımı ilanları</a> · <a href="ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a></p></div>
 <p class="not">Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Kesin ve güncel metin için 657 sayılı Kanun'un mevzuat.gov.tr'deki hâlini ve başvuracağın ilanı oku.</p>"""
 KADRO_TURLERI_SSS = [
-    ("4/A ile 4/B arasındaki fark nedir?", "4/A kadrolu devlet memurudur; 4/B ise kurumla sözleşme imzalayarak çalışan sözleşmeli personeldir. İkisi de işçi sayılmaz. Hakların ve çalışma koşullarının ayrıntısı her statünün kendi mevzuatında düzenlenir."),
+    ("4/A ile 4/B arasındaki fark nedir?", "4/A kadrolu devlet memurudur; 4/B ise kurumla sözleşme imzalayarak çalışan sözleşmeli personeldir. İkisi de işçi sayılmaz. Hakların ve çalışma koşullarının ayrıntısı her statünün kendi mevzuatında düzenlenir; 4/B için <a href='sozlesmeli-personel-4b-nedir.html'>Sözleşmeli personel (4/B) nedir?</a> rehberine bak."),
     ("4/D işçi memur sayılır mı?", "Hayır. 4/D kapsamındaki kamu işçileri İş Kanunu'na tabidir; memur değildir."),
     ("Hangi kadrolar için KPSS gerekir?", "4/A memur ve 4/B sözleşmeli personel alımlarında çoğunlukla KPSS puanı istenir. 4/D işçi alımlarında genellikle KPSS aranmaz. Kesin şart her ilanın metnindedir."),
 ]
+
+SOZLESMELI_REHBER = """<h1>Sözleşmeli personel (4/B) nedir? Kadroya geçiş, 3 yıl kuralı, fesih ve yeniden atanma</h1>
+<p class="kurum">657 sayılı Devlet Memurları Kanunu'nun 4/B fıkrası ve Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar'a göre rehber</p>
+<div class="kutu"><h2>4/B sözleşmeli personel kimdir?</h2>
+<p>657 sayılı Kanun'un 4. maddesinin (B) fıkrasına göre sözleşmeli personel, Cumhurbaşkanınca belirlenen esas ve usullere göre ihdas edilen pozisyonlarda, <b>mali yılla sınırlı</b> sözleşmeyle çalıştırılan ve <b>işçi sayılmayan</b> kamu hizmeti görevlileridir. Çalışma koşullarını 1978'de yürürlüğe giren <b>Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar</b> düzenler; bu metnin son değişikliği 14 Kasım 2026 tarihli Resmî Gazete'de yayımlanan 11982 sayılı Cumhurbaşkanı Kararı'dır.</p>
+<p>Alımlar çoğunlukla KPSS puanıyla ve Kariyer Kapısı üzerinden yapılır. Kadrolu memurlukla (4/A), geçici personelle (4/C) ve işçilikle (4/D) farkı için <a href="4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D nedir?</a> rehberine bak.</p></div>
+<div class="kutu"><h2>4/B'den kadroya geçiş: 3 yıl kuralı</h2>
+<p>19 Ocak 2023 tarihli 7433 sayılı Kanun (Resmî Gazete, 26 Ocak 2023) 4/B fıkrasına yeni hükümler ekledi. Buna göre <b>Cumhurbaşkanınca belirlenen pozisyon unvanlarında</b>, işin geçici olması şartı aranmadan sözleşmeli personel çalıştırılabilir. Bu personel için kurallar şöyledir:</p>
+<ol>
+<li><b>Aynı kurumda 3 yıl:</b> Aynı kurumda üç yıllık çalışmasını tamamlayan personel, bu sürenin bitiminden itibaren <b>30 gün içinde talepte bulunursa</b> bulunduğu yerde aynı unvanlı memur kadrosuna atanır. Kadroya geçiş kendiliğinden olmaz, talep gerekir.</li>
+<li><b>Aynı unvanlı kadro yoksa:</b> Atanılacak kadroyu Cumhurbaşkanı belirler.</li>
+<li><b>Kadroya geçtikten sonra 1 yıl:</b> Memur kadrosuna atananlar aynı yerde en az bir yıl daha görev yapar.</li>
+<li><b>3 yıl başka yere atanamama:</b> Bu personel, can güvenliği ve sağlık sebepleri dışında üç yıl süreyle başka bir yere atanamaz. Esaslar'a göre üç yıl dolana kadar kurum içi yer değiştirme yalnızca sağlık ve can güvenliği ya da eşin vefatı hâllerinde yapılabilir.</li>
+<li><b>Eğitim:</b> Bu kapsamda çalışanların temel eğitim, hazırlayıcı eğitim ve stajı istihdam eden kurumca yapılır. Bu dönemlerden birinde başarısız olmak sözleşmenin feshi sebebidir; eğitimi tamamlayıp kadroya atananlar yeniden eğitime alınmaz. Aday memurluktaki eğitim dönemleri için <a href="aday-memur-nedir.html">Aday memur nedir?</a> rehberine bak.</li>
+<li><b>İş sonu tazminatı:</b> Memur kadrosuna atananlara iş sonu tazminatı ödenmez.</li>
+</ol>
+<p>Hangi unvanların bu kapsamda olduğu ilanlarda yazar. Bir 4/B ilanına başvurmadan önce ilan metninde kadroya geçişle ilgili ifadeyi kontrol et.</p></div>
+<div class="kutu"><h2>2023'teki tek seferlik kadroya geçiş</h2>
+<p>7433 sayılı Kanun'la 657 sayılı Kanun'a eklenen geçici 48. madde, o tarihte çalışan sözleşmelilere bir defaya mahsus kadro verdi. Cumhurbaşkanlığı İdari İşler Başkanlığı'nın uygulama yazısına göre:</p>
+<ul>
+<li>Kapsam, <b>28 Kasım 2022'de çalışan</b> ve 26 Ocak 2023'te aynı kurumda, aynı unvanda sözleşmesi devam edenlerdi. 29 Kasım 2022 ve sonrasında başlayanlar, yurt dışı teşkilatı, bir yıldan kısa ya da kısmi zamanlı çalışanlar ve belediye ile il özel idarelerinde başka mevzuata göre çalışanlar kapsam dışındaydı.</li>
+<li>Başvurular 31 Mart 2023 mesai bitiminde sona erdi; askerlik, doğum gibi nedenlerle sonradan göreve dönenler döndükleri tarihten itibaren 30 gün içinde başvurabildi.</li>
+<li>Bu yolla atananlara adaylık uygulanmadı ve iş sonu tazminatı ödenmedi. Atananlar sözleşmeli süreleri dahil <b>dört yıl</b> kurumlar arası nakil ya da kurum içi yer değiştirmeyle başka yere atanamaz (ÖSYM yerleştirmesi, kurum sınavı ve görevde yükselme sınavı gibi istisnalar dışında).</li>
+</ul>
+<p>Bu geçiş süresi doldu. Bugün sözleşmeli olarak işe başlayanlar için kadroya geçiş yolu yukarıdaki 3 yıl kuralıdır.</p></div>
+<div class="kutu"><h2>Sözleşmenin feshi ve 1 yıl bekleme kuralı</h2>
+<p>Esaslar'a göre sözleşmeli personel, <b>bir ay önceden haber vererek</b> sözleşmesini tek taraflı feshedebilir. Kurum ise sözleşmeyi şu hâllerde feshedebilir: işe alınma niteliklerinden birinin sonradan anlaşılması ya da kaybedilmesi, zorlayıcı sebep olmadan süresinde işe başlanmaması, disiplin kurulu kararıyla kademe ilerlemesinin durdurulmasını ya da daha ağır cezayı gerektiren fiil, pozisyon ihtiyacının kalmaması, projenin erken bitmesi, terör örgütleriyle iltisak ve temel eğitim, hazırlayıcı eğitim ya da stajda başarısızlık.</p>
+<p><b>1 yıl kuralı:</b> 657 sayılı Kanun'un 4/B fıkrasına ve Esaslar'ın ek 1. maddesine göre sözleşmesi hizmet sözleşmesi esaslarına aykırı davrandığı için kurumca feshedilenler ya da sözleşme süresi içinde sözleşmeyi tek taraflı feshedenler, <b>fesih tarihinden itibaren bir yıl geçmedikçe</b> kamu kurumlarının sözleşmeli personel pozisyonlarında yeniden çalıştırılamaz. Sözleşmesini yenilemeyenlerde bu süre sözleşmenin bitiminden başlar.</p>
+<p>Esaslar bu kurala şu istisnaları tanır: kısmi zamanlı ya da proje süreli çalışanlar, öğrenim durumuna göre unvan değişikliği yapanlar ve eş durumu ya da sağlık nedeniyle yer değiştirme isteyip boş pozisyon veya bir yıllık çalışma şartı yüzünden bunu yapamayanlar. Bu kişiler de yeniden işe girerken ilk defa işe alınma usulüne uyar.</p></div>
+<div class="kutu"><h2>Yeniden hizmete alınma</h2>
+<p>Esaslar'ın ek 1. maddesine göre doğum, evlat edinme, eşin yurt dışı görevi ya da askerlik nedeniyle sözleşmesi feshedilenlerin pozisyonu saklı tutulur ve isterlerse eski kurumlarına dönebilirler (iş sonu tazminatı almamış olmak şartıyla):</p>
+<ul>
+<li><b>Doğum ya da evlat edinme:</b> iznin bitiminden itibaren en geç iki yıl içinde yazılı başvuru.</li>
+<li><b>Eşin yurt dışı görevi:</b> eşin görevinin bitiminden itibaren en geç iki yıl içinde.</li>
+<li><b>Askerlik:</b> terhis tarihinden itibaren en geç 30 gün içinde.</li>
+</ul>
+<p>Kurum, başvuruyu izleyen en geç 30 gün içinde ilgiliyi yeniden çalıştırır; yeni sözleşme eskisinin devamı sayılır.</p></div>
+<div class="kutu"><h2>Tayin, izin ve iş sonu tazminatı</h2>
+<ul>
+<li><b>Tayin:</b> Sözleşmeli personelin <b>kurumlar arası yer değiştirmesi yapılamaz</b>. Kurum içinde karşılıklı yer değiştirme (en az bir yıl çalışmış olmak), eş durumu, sağlık, şehit eşi, can güvenliği ve en az üç yıl hizmeti olanların yılda bir yapabildiği talepler mümkündür.</li>
+<li><b>Yıllık izin:</b> Bir ile on yıl arası hizmette 20 gün, on yıldan fazla hizmette 30 gün. Evlilik ve yakın aile ölümünde 7 gün, eşin doğumunda 10 gün mazeret izni vardır.</li>
+<li><b>İş sonu tazminatı:</b> Kesintisiz en az iki hizmet yılını tamamlayanlara, sayılan ayrılış hâllerinde her tam yıl için ayrılış tarihindeki aylık brüt ücret tutarında ödenir (emsal memurun emekli ikramiyesiyle sınırlı). Kendi isteğiyle ayrılanlara, aykırılık nedeniyle sözleşmesi feshedilenlere ve memur kadrosuna atananlara ödenmez.</li>
+</ul>
+<p><a href="ilanlar/sozlesmeli-personel-alimi.html">Güncel sözleşmeli personel alımı ilanları</a> · <a href="4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D nedir?</a> · <a href="memur-olma-sartlari.html">Memur olma şartları</a> · <a href="kariyer-kapisi-basvuru-nasil-yapilir.html">Kariyer Kapısı başvuru rehberi</a> · <a href="kpss-puan-turleri.html">KPSS puan türleri</a></p></div>
+<p class="not">Kaynaklar: 657 sayılı Devlet Memurları Kanunu madde 4/B ve geçici madde 48 (7433 sayılı Kanunla değişik); Sözleşmeli Personel Çalıştırılmasına İlişkin Esaslar (6/6/1978 tarihli ve 7/15754 sayılı Karar, 11982 sayılı Cumhurbaşkanı Kararıyla değişik hâli); Cumhurbaşkanlığı İdari İşler Başkanlığı'nın geçici 48. madde uygulama yazısı. Bu sayfa genel bilgi verir, hukuki danışmanlık değildir. Ücret tutarları ve hangi unvanların 3 yıl kuralı kapsamında olduğu bu sayfada yer almaz; kendi durumun için kurumunun insan kaynakları birimine ve başvuracağın ilanın metnine bak.</p>"""
+SOZLESMELI_SSS = [
+    ("4/B sözleşmeli personel kaç yılda kadroya geçer?", "7433 sayılı Kanun'la gelen kurala göre Cumhurbaşkanınca belirlenen pozisyon unvanlarında çalışanlar, aynı kurumda üç yılı tamamladıktan sonra 30 gün içinde talep ederse bulundukları yerde aynı unvanlı memur kadrosuna atanır. Kadroya geçen kişi aynı yerde en az bir yıl daha görev yapar."),
+    ("4/B'den istifa edersem ne olur?", "Sözleşmeyi bir ay önceden haber vererek feshedebilirsin. Sözleşme süresi içinde tek taraflı feshedenler, fesih tarihinden itibaren bir yıl geçmedikçe kamu kurumlarının sözleşmeli pozisyonlarında çalıştırılamaz. Kısmi zamanlı ya da proje süreli çalışanlar gibi Esaslar'da sayılan istisnalar vardır. Kendi isteğiyle ayrılana iş sonu tazminatı ödenmez."),
+    ("Sözleşmeli personel tayin isteyebilir mi?", "Kurumlar arası yer değiştirme yapılamaz. Kurum içinde karşılıklı yer değiştirme, eş durumu, sağlık, şehit eşi, can güvenliği ve en az üç yıl hizmeti olanların yıllık talebi gibi hâllerde yer değiştirme mümkündür. 3 yıl kuralına tabi personel üç yıl dolmadan yalnızca sağlık ve can güvenliği ya da eşin vefatı hâllerinde yer değiştirebilir."),
+    ("Sözleşmeli personel memur sayılır mı?", "4/B sözleşmeli personel işçi sayılmaz, kamu hizmeti görevlisidir; ancak kadrolu memur (4/A) da değildir. Memur kadrosuna atandığında 4/A memur olur."),
+]
+
 
 BASVURU_REHBERI = """<h1>Kariyer Kapısı ve e-Devlet üzerinden kamu ilanına başvuru nasıl yapılır?</h1>
 <p class="kurum">Memur ve sözleşmeli personel ilanlarına başvurmadan önce adım adım kontrol listesi</p>
@@ -742,7 +795,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/sozlesmeli-personel-4b-nedir.html'>Sözleşmeli personel (4/B)</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -849,6 +902,9 @@ def main(site, base):
         ("kpss-puan-turleri.html", "KPSS Puan Türleri: P3, P93, P94 Nedir? Hangi Alımlarda Kullanılır? | Aday Memur",
          "KPSS P3, P93 ve P94 puan türleri nedir, hangi öğrenim düzeyinde kullanılır, puan nasıl hesaplanır ve kaç yıl geçerlidir? ÖSYM 2026-KPSS kılavuzuna göre rehber.",
          PUAN_TURLERI + sss_html(PUAN_TURLERI_SSS), "KPSS puan türleri"),
+        ("sozlesmeli-personel-4b-nedir.html", "Sözleşmeli Personel (4/B) Nedir? Kadroya Geçiş, 3 Yıl Kuralı, Fesih ve 1 Yıl Bekleme | Aday Memur",
+         "4/B sözleşmeli personel nedir, kaç yılda kadroya geçer? 3 yıl kuralı, 2023 kadro düzenlemesi, istifa ve 1 yıl bekleme kuralı, yeniden atanma, tayin ve izinler; 657 sayılı Kanun ve Esaslar'a göre.",
+         SOZLESMELI_REHBER + sss_html(SOZLESMELI_SSS), "Sözleşmeli personel (4/B) nedir?"),
         ("4a-4b-4c-4d-nedir.html", "4/A, 4/B, 4/C, 4/D Nedir? Memur, Sözleşmeli, Geçici Personel ve İşçi Farkı | Aday Memur",
          "4/A memur, 4/B sözleşmeli personel, 4/C geçici personel ve 4/D işçi nedir, farkları neler? 657 sayılı Kanun'un 4. maddesine göre kısa rehber ve güncel ilanlar.",
          KADRO_TURLERI + sss_html(KADRO_TURLERI_SSS), "4/A, 4/B, 4/C, 4/D nedir?"),

@@ -341,16 +341,21 @@ function vGiris(mod = "giris") {
    ${mod === "kayit" ? `<div class="izgara"><label>Ad *<input name="ad" required autocomplete="given-name"></label><label>Soyad *<input name="soyad" required autocomplete="family-name"></label></div>
    <label>Telefon (isteğe bağlı)<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>` : ""}
    <label>E-posta *<input name="eposta" type="email" required autocomplete="email" inputmode="email"></label>
-   <label>Şifre *<input name="sifre" type="password" required minlength="6" autocomplete="${mod==="kayit"?"new-password":"current-password"}"></label>
+   <label>Şifre *<input name="sifre" type="password" required ${mod==="kayit"?'minlength="8"':""} autocomplete="${mod==="kayit"?"new-password":"current-password"}"></label>
+   ${mod === "kayit" ? `<div aria-hidden="true" style="position:absolute;left:-9999px"><label>Bu alanı boş bırak<input name="website" tabindex="-1" autocomplete="off"></label></div>` : ""}
    <label class="satir"><input type="checkbox" name="hatirla" ${hatirla?"checked":""}> Beni hatırla</label>
    <button class="b ana genis" type="submit">${mod === "kayit" ? "Hesap oluştur" : "Giriş yap"}</button>
    ${mod === "giris" ? `<p class="not"><a href="#" id="unuttum">Şifremi unuttum</a></p>` : `<p class="not">Kayıt olarak <a href="#/gizlilik">gizlilik metnini</a> kabul etmiş olursun.</p>`}
    <div class="durum" id="g-durum"></div></form></div>`;
+  const acilis = Date.now();
   const f = $("#f"), durum = (m, hata) => { const d = $("#g-durum"); d.textContent = m; d.classList.toggle("hata", !!hata); };
   f.onsubmit = async e => {
     e.preventDefault(); const v = Object.fromEntries(new FormData(f)); const btn = f.querySelector("button"); 
     yaz("am_hatirla", !!v.hatirla);
     if (mod === "kayit") {
+      // Basit form botları: gizli alanı doldurur ya da formu anında gönderir
+      if (v.website || Date.now() - acilis < 2500) return durum("Bir sorun oldu, birkaç saniye sonra tekrar dene.", 1);
+      if (v.sifre.length < 8) return durum("Şifre en az 8 karakter olmalı.", 1);
       if (!v.ad.trim() || !v.soyad.trim()) return durum("Ad ve soyad zorunlu.", 1);
       if (v.tel.trim() && !telOk(v.tel)) return durum("Telefon numarasını 05xx xxx xx xx biçiminde yaz ya da boş bırak.", 1);
     }
@@ -359,7 +364,7 @@ function vGiris(mod = "giris") {
       ? await db.auth.signUp({email:v.eposta.trim(), password:v.sifre, options:{data:{ad:v.ad.trim(), soyad:v.soyad.trim(), telefon:v.tel.trim() ? telDuz(v.tel) : ""}, emailRedirectTo: location.origin + location.pathname + "#/profil"}})
       : await db.auth.signInWithPassword({email:v.eposta.trim(), password:v.sifre});
     btn.disabled = false;
-    if (r.error) return durum(({"Invalid login credentials":"E-posta veya şifre hatalı.","User already registered":"Bu e-postayla zaten hesap var, giriş yap.","Email not confirmed":"E-postanı doğrulamadın. Gelen kutundaki bağlantıya tıkla.","Email signups are disabled":"Kayıtlar şu an kapalı, biraz sonra tekrar dene."})[r.error.message] || r.error.message, 1);
+    if (r.error) return durum(/password should be|weak/i.test(r.error.message) ? "Şifre çok zayıf: en az 8 karakterlik, tahmin edilmesi zor bir şifre seç." : ({"Invalid login credentials":"E-posta veya şifre hatalı.","User already registered":"Bu e-postayla zaten hesap var, giriş yap.","Email not confirmed":"E-postanı doğrulamadın. Gelen kutundaki bağlantıya tıkla.","Email signups are disabled":"Kayıtlar şu an kapalı, biraz sonra tekrar dene."})[r.error.message] || r.error.message, 1);
     if (mod === "kayit" && !r.data.session) return durum("Hesabın oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, sonra giriş yap.");
     if (hatirla !== !!v.hatirla) return location.reload();
     await hesapYukle(); location.hash = "#/profil";
@@ -477,13 +482,13 @@ async function vSifre() {
   const {data:{session}} = await db.auth.getSession();
   if (!session) { $("#ana").innerHTML = `<div class="giris"><h1>Şifre <span class="vurgu">yenile</span></h1><div class="panel"><p>Bağlantının süresi dolmuş ya da daha önce kullanılmış.</p><a class="btn birincil genis" href="#/giris">Yeni bağlantı iste</a></div></div>`; return; }
   $("#ana").innerHTML = `<div class="giris"><h1>Yeni <span class="vurgu">şifre</span></h1><p class="alt">${esc(session.user.email)} hesabı için yeni şifreni belirle.</p>
-  <form class="panel" id="sf"><label>Yeni şifre *<input name="s1" type="password" minlength="6" required autocomplete="new-password"></label>
-  <label>Yeni şifre (tekrar) *<input name="s2" type="password" minlength="6" required autocomplete="new-password"></label>
+  <form class="panel" id="sf"><label>Yeni şifre *<input name="s1" type="password" minlength="8" required autocomplete="new-password"></label>
+  <label>Yeni şifre (tekrar) *<input name="s2" type="password" minlength="8" required autocomplete="new-password"></label>
   <button class="btn birincil genis" type="submit" style="margin-top:14px">Şifreyi kaydet</button><div class="durum" id="sf-durum"></div></form></div>`;
   const f = $("#sf"), d = $("#sf-durum");
   f.onsubmit = async e => { e.preventDefault(); const v = Object.fromEntries(new FormData(f));
     const yazD = (m, h) => { d.textContent = m; d.classList.toggle("hata", !!h); };
-    if (v.s1.length < 6) return yazD("Şifre en az 6 karakter olmalı.", 1);
+    if (v.s1.length < 8) return yazD("Şifre en az 8 karakter olmalı.", 1);
     if (v.s1 !== v.s2) return yazD("Şifreler aynı değil.", 1);
     f.querySelector("button").disabled = true;
     const r = await db.auth.updateUser({password:v.s1}); f.querySelector("button").disabled = false;

@@ -8,7 +8,7 @@ _site/data/ilanlar.json'dan:
   sitemap.xml, robots.txt
 Kullanım: python seo/olustur.py _site https://kullanici.github.io/depo
 """
-import html, json, re, sys, unicodedata
+import base64, hashlib, html, json, re, sys, unicodedata
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
@@ -103,7 +103,6 @@ main .etiket{display:flex;flex-wrap:wrap;gap:8px;padding:0;border-radius:0;font-
 #kategori{scroll-margin-top:70px}#ub{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px}@media(max-width:760px){#ub{bottom:calc(72px + env(safe-area-inset-bottom))}}"""
 SEKME = [("#/", "☰", "İlanlar"), ("#/uygun", "✓", "Bana Uygun"), ("#/kayitli", "★", "Panelim"), ("#/tercih", "🎯", "Tercih"), ("#/gundem", "◷", "Gündem"), ("#/profil", "👤", "Hesabım")]
 try:
-    import hashlib
     STIL_V = hashlib.md5((Path(__file__).parent.parent / "site" / "style.css").read_bytes()).hexdigest()[:8]
 except Exception:
     STIL_V = "1"
@@ -981,5 +980,26 @@ def main(site, base):
     print(f"SEO: noindex: süresi dolmuş {len(d['ilanlar']) - len(aktif)} ilan sayfası, açık ilanı olmayan {bos} liste sayfası")
     print("SEO: JobPosting eklenmeyen aktif ilanlar: " + ", ".join(f"{k} {v}" for k, v in sorted(JP_NEDEN.items(), key=lambda kv: -kv[1])))
 
+
+
+def csp_ekle(site):
+    """Her sayfaya İçerik Güvenlik Politikası: yalnızca sitenin kendi betikleri ve GoatCounter çalışır.
+    Satır içi betiklere özetiyle (hash) izin verilir; sayfaya sızan başka bir betik tarayıcıda engellenir."""
+    n = 0
+    for f in Path(site).rglob("*.html"):
+        s = f.read_text(encoding="utf-8")
+        if "<head>" not in s or "Content-Security-Policy" in s:
+            continue
+        ozet = {"'sha256-" + base64.b64encode(hashlib.sha256(m[1].encode()).digest()).decode() + "'"
+                for m in re.findall(r"<script\b([^>]*)>(.*?)</script>", s, re.S) if "src=" not in m[0] and "ld+json" not in m[0]}
+        csp = ("default-src 'self'; script-src 'self' https://gc.zgo.at " + " ".join(sorted(ozet)) + "; style-src 'self' 'unsafe-inline'; font-src 'self'; "
+               "img-src 'self' data: https://adaymemur.goatcounter.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://adaymemur.goatcounter.com; "
+               "object-src 'none'; base-uri 'self'; form-action 'self'")
+        f.write_text(s.replace("<head>", f'<head><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="strict-origin-when-cross-origin">', 1), encoding="utf-8")
+        n += 1
+    print(f"SEO: güvenlik politikası {n} sayfaya eklendi")
+
+
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])
+    csp_ekle(sys.argv[1])

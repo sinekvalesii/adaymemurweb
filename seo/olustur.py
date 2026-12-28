@@ -101,18 +101,22 @@ main .btn{min-height:46px;margin:4px 6px 4px 0;font-size:15px;padding:0 16px}ul.
 main .etiket{display:flex;flex-wrap:wrap;gap:8px;padding:0;border-radius:0;font-size:14px;margin-top:8px}.etiket a{background:var(--chip);border-radius:999px;padding:7px 14px;text-decoration:none;color:var(--ink);font-weight:600}
 .kutu table{overflow-wrap:normal;min-width:440px}.kutu h2{margin:0 0 8px;font-size:18px}.kutu h3{margin:14px 0 4px;font-size:16px}.kutu p{margin:6px 0}.iz{font-size:13px;color:var(--ink3);margin:0 0 8px}.iz a{color:var(--ink2)}.uyari{border-left:4px solid var(--no)!important}
 #kategori{scroll-margin-top:70px}#ub{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:9;background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 12px;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px}@media(max-width:760px){#ub{bottom:calc(72px + env(safe-area-inset-bottom))}}"""
-SEKME = [("#/", "☰", "İlanlar"), ("#/uygun", "✓", "Bana Uygun"), ("#/kayitli", "★", "Panelim"), ("#/tercih", "🎯", "Tercih"), ("#/gundem", "◷", "Gündem"), ("#/profil", "👤", "Hesabım")]
+SEKME = [("#/", "liste", "İlanlar"), ("#/uygun", "uygun", "Bana Uygun"), ("#/kayitli", "kayit", "Panelim"), ("#/tercih", "tercih", "Tercih"), ("#/gundem", "gundem", "Gündem"), ("#/profil", "hesap", "Hesabım")]
 try:
     STIL_V = hashlib.md5((Path(__file__).parent.parent / "site" / "style.css").read_bytes()).hexdigest()[:8]
 except Exception:
     STIL_V = "1"
 
 
+def ik(ad, kok="../"):
+    return f'<svg class="ik" aria-hidden="true"><use href="{kok}ikon.svg#{ad}"/></svg>'
+
+
 def ust_menu(kok):
     k = kok or "./"
     return (f'<header class="ust"><a class="marka" href="{k}#/"><img src="{kok}favicon.svg" alt=""><b>Aday Memur</b></a><nav>'
-            + "".join(f'<a href="{k}{h}"{" class=on" if n == 0 else ""}><i>{i}</i><span>{ad}</span></a>' for n, (h, i, ad) in enumerate(SEKME))
-            + f'</nav><a id="hesap" class="hesap" href="{k}#/giris">Giriş yap</a><button id="tema" aria-label="Tema">◐</button></header>')
+            + "".join(f'<a href="{k}{h}"{" class=on" if n == 0 else ""}><i>{ik(i, kok)}</i><span>{ad}</span></a>' for n, (h, i, ad) in enumerate(SEKME))
+            + f'</nav><a id="hesap" class="hesap" href="{k}#/giris">Giriş yap</a><button id="tema" aria-label="Tema">{ik("tema", kok)}</button></header>')
 
 
 def ld(obj):
@@ -254,10 +258,10 @@ def ilan_sayfasi(i, metin, base, benzer=()):
              ("Başvuru başlangıcı", tarih(i.get("basvuruBaslangic")) if i.get("basvuruBaslangic") else None), ("Son başvuru", son),
              ("Süre uzatımı", f"{tarih((i.get('uzatma') or {}).get('eski')) or 'Önceki tarih'} → {tarih(i['uzatma']['yeni'])}" if (i.get("uzatma") or {}).get("yeni") else None)]
     govde = f"""<h1>{e(i['baslik'])}</h1><p class="kurum">{e(i.get('kurum'))} · {e(iller(i))}</p>
-{''.join(f'<div class="kutu" style="border-left:4px solid var(--no)"><b>{"⚠ Bu ilanla ilgili iptal duyurusu yayımlandı" if d.get("tip") == "iptal" else "Bu ilan için düzeltme duyurusu yayımlandı"}</b> ({e(tarih(d.get("tarih")))}). Duyuru ilanın tamamını ya da bazı kadroları kapsayabilir. <a href="{e(d.get("url"))}" rel="nofollow noopener" target="_blank">Duyuruyu aç ↗</a></div>' for d in (i.get("duyurular") or []))}
+{''.join(f'<div class="kutu" style="border-left:4px solid var(--no)"><b>{"Bu ilanla ilgili iptal duyurusu yayımlandı" if d.get("tip") == "iptal" else "Bu ilan için düzeltme duyurusu yayımlandı"}</b> ({e(tarih(d.get("tarih")))}). Duyuru ilanın tamamını ya da bazı kadroları kapsayabilir. <a href="{e(d.get("url"))}" rel="nofollow noopener" target="_blank">Duyuruyu aç {ik("dis")}</a></div>' for d in (i.get("duyurular") or []))}
 {'<div class="kutu"><b>Bu bir duyurudur.</b> Yeni bir başvuru ilanı değildir; kurumun daha önce yayımladığı bir ilanla ilgilidir.</div>' if i.get("duyuru") else ''}
 <div class="kutu bilgi">{''.join(f'<div><span>{e(a)}</span><b>{e(b)}</b></div>' for a, b in bilgi if b)}</div>
-<p><a class="btn b1" href="{e(i.get('url'))}" rel="nofollow noopener" target="_blank">Resmî ilanı aç ↗</a>
+<p><a class="btn b1" href="{e(i.get('url'))}" rel="nofollow noopener" target="_blank">Resmî ilanı aç {ik("dis")}</a>
 <a class="btn b2" href="../#/ilan/{e(i['id'])}">Uygun muyum? Kontrol et</a></p>
 {f'<div class="kutu"><h2>Unvanlar</h2><p>{e(", ".join(unv[:40]))}{"…" if len(unv) > 40 else ""}</p></div>' if unv else ''}
 <div class="kutu"><h2>İlan özeti</h2><div class="metin">{e(metin or i.get('ozet') or 'Ayrıntılar resmî ilan metnindedir.')}</div>
@@ -302,7 +306,7 @@ def liste_sayfasi(base, yol, h1, aciklama, ilanlar, gezinti, giris="", sss=(), b
     kok = "../" if "/" in yol else ""
     giris = f"<div class='kutu'>{giris}</div>" if giris else ""
     # Önce ilanlar, sonra kategori gezintisi: ziyaretçi listeyi görmek için etiket yığınını geçmek zorunda kalmasın
-    ust = f"<p><a class='btn b1' href='{kok or './'}#/'>🔍 Ara ve filtrele</a><a class='btn b2' href='#kategori'>Kategoriler ↓</a></p>"
+    ust = f"<p><a class='btn b1' href='{kok or './'}#/'>{ik("ara", kok)} Ara ve filtrele</a><a class='btn b2' href='#kategori'>Kategoriler {ik("asagi", kok)}</a></p>"
     govde = f"<h1>{e(h1)}</h1><p class='kurum'>{e(aciklama)}</p>{ust}<ul class='l'>{''.join(satir(i, kok) for i in ilanlar)}</ul>{giris}<div id='kategori'></div>{gezinti}{sss_html(sss)}" if ilanlar else \
         f"<h1>{e(h1)}</h1><p>Şu an bu başlıkta başvurusu açık ilan yok. Yeni ilan çıkınca haber almak için <a href='{PLAY}'>uygulamayı indir</a> ya da <a href='{kok}ilanlar/'>tüm güncel ilanlara</a> bak.</p>{giris}{gezinti}{sss_html(sss)}"
     iz = [("Tüm ilanlar", "ilanlar/")] + ([(h1, yol)] if yol != "ilanlar/" else [])

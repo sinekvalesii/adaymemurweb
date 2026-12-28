@@ -90,7 +90,7 @@ ISTIFA_REHBERI = """<h1>Memurluktan istifa nasıl yapılır? Çekilme, 10 gün k
 <ul>
 <li>Kendi isteğiyle çekilen ya da çekilmiş sayılan memur, <b>iki defadan fazla olmamak</b> üzere yeniden memurluğa atanabilir.</li>
 <li>Ayrıldığı sınıfta <b>boş kadro</b> olması ve o sınıfın niteliklerini taşıması gerekir.</li>
-<li>Ayrıldığı tarihteki aylık derecesine eşit derecenin aynı kademesine atanabilir.</li>
+<li>Ayrıldığı tarihteki aylık derecesine eşit derecenin aynı kademesine atanabilir (derece ve kademe için <a href="memur-derece-ve-kademe-nedir.html">bu rehbere</a> bak).</li>
 <li>Yeniden atama kurumun takdirindedir; açıktan atama izni ve kadro durumuna bağlıdır. Dönüş hakkı kendiliğinden doğmaz.</li>
 <li>Danıştay kararlarına göre adaylığı tamamlanmadan ayrılan aday memurlar bu maddeden yararlanamaz; yeniden başvuruları ilk atama gibi değerlendirilir.</li>
 </ul>
@@ -169,6 +169,7 @@ DISIPLIN_REHBERI = """<h1>Memur disiplin cezaları: uyarma, kınama, aylıktan k
 <li>Disiplin soruşturması, fiil suç ise ayrıca ceza kovuşturması yapılmasını engellemez.</li>
 </ul>
 <p>Göreve gelmeme hâlleri ile 10 gün kuralı arasındaki ilişki için <a href="memurluktan-istifa.html">memurluktan istifa</a> rehberine, adaylık döneminde başarısızlığın sonuçları için <a href="aday-memur-nedir.html">Aday memur nedir?</a> rehberine bak.</p>
+<p>Kademe ilerlemesinin nasıl işlediği için <a href="memur-derece-ve-kademe-nedir.html">derece ve kademe nedir?</a>, memura yasak kazanç getirici faaliyetler için <a href="memurlar-ek-is-yapabilir-mi.html">memurlar ek iş yapabilir mi?</a> rehberine bak.</p>
 <p><a href="ilanlar/memur-alimi.html">Güncel memur alımı ilanları</a> · <a href="memur-olma-sartlari.html">Memur olma şartları</a> · <a href="memur-izinleri.html">Memur izinleri</a> · <a href="guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html">Güvenlik soruşturması</a></p></div>
 """
 
@@ -252,4 +253,4 @@ EK_REHBERLER = [
      GUVENLIK_REHBERI, GUVENLIK_SSS, "Güvenlik soruşturması ve arşiv araştırması"),
 ]
 
-EK_TARIH = {yol: "2026-12-27" for yol, *_ in EK_REHBERLER}
+EK_TARIH = {yol: "2026-12-27" for yol, *_ in EK_REHBERLER}  # disiplin ve istifa 2026-12-28 (olustur.py REHBER_TARIH)

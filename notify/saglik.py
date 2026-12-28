@@ -31,7 +31,7 @@ def isle(eski, kaynaklar, simdi):
         e, ad = eski.get(k) or {}, AD.get(k, k)
         if d.get("ok") and (d.get("adet") or 0) > 0:
             if e.get("uyari"):
-                mesaj.append(f"✅ {ad} yeniden çalışıyor ({d['adet']} ilan).")
+                mesaj.append(f"{ad} yeniden çalışıyor ({d['adet']} ilan).")
             yeni[k] = {"son": simdi.isoformat(timespec="seconds"), "uyari": None}
             continue
         son = e.get("son") or simdi.isoformat(timespec="seconds")
@@ -39,7 +39,7 @@ def isle(eski, kaynaklar, simdi):
         sure = (simdi - datetime.fromisoformat(son)).total_seconds() / 3600
         if sure >= ESIK_SA and (not uyari or (simdi - datetime.fromisoformat(uyari)).total_seconds() / 3600 >= TEKRAR_SA):
             neden = d.get("hata") or "0 ilan döndü"
-            mesaj.append(f"⚠️ {ad} yaklaşık {int(sure)} saattir veri vermiyor. Son başarılı tarama: {datetime.fromisoformat(son).astimezone(TR):%d.%m.%Y %H:%M}. Neden: {neden}")
+            mesaj.append(f"{ad} yaklaşık {int(sure)} saattir veri vermiyor. Son başarılı tarama: {datetime.fromisoformat(son).astimezone(TR):%d.%m.%Y %H:%M}. Neden: {neden}")
             uyari = simdi.isoformat(timespec="seconds")
         yeni[k] = {"son": son, "uyari": uyari}
     return yeni, mesaj
@@ -80,7 +80,7 @@ def main(a):
             g = json.load(r)["guncelleme"]
         print("Son güncelleme:", g)
         if site_uyarisi(g, simdi):
-            eposta("Aday Memur: site güncellenmiyor", [f"⚠️ adaymemur.com.tr en son {datetime.fromisoformat(g).astimezone(TR):%d.%m.%Y %H:%M} tarihinde güncellendi. Yeni ilanlar siteye düşmüyor olabilir."])
+            eposta("Aday Memur: site güncellenmiyor", [f"adaymemur.com.tr en son {datetime.fromisoformat(g).astimezone(TR):%d.%m.%Y %H:%M} tarihinde güncellendi. Yeni ilanlar siteye düşmüyor olabilir."])
 
 
 if __name__ == "__main__":

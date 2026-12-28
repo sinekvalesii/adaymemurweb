@@ -46,3 +46,11 @@ def test_takip_uygunsun_denmez_ve_html_kacar(tmp_path, monkeypatch):
     g = _calistir(tmp_path, monkeypatch, {"kurumlar": ["Van Belediyesi"]})
     assert len(g) == 1 and "sana uygun" not in g[0]["subject"]
     assert "Uygunsun" not in g[0]["htmlContent"] and "&lt;Alımı&gt;" in g[0]["htmlContent"]
+
+
+def test_basliklar_emojisiz_ve_duzgun(tmp_path, monkeypatch):
+    g = _calistir(tmp_path, monkeypatch, {"egitim": "lisans", "puanlar": {"P3": 80}})
+    assert g[0]["subject"] == "Sana uygun yeni ilan: Zabıta Memuru <Alımı>"
+    assert not any(ord(c) > 0x2300 for c in g[0]["subject"] + g[0]["htmlContent"])
+    assert b.kisa("Adalet Bakanlığı Sözleşmeli Personel Alımı", 20) == "Adalet Bakanlığı…"
+    assert b.tarih("2027-01-05") == "5 Ocak 2027"

@@ -94,16 +94,36 @@ def sb(method, yol, **kw):
     return requests.request(method, f"{SB}/rest/v1/{yol}", headers={"apikey": SBK, "Authorization": f"Bearer {SBK}"} if not SBK.startswith("sb_") else {"apikey": SBK}, timeout=30, **kw)
 
 
-def gonder(a, eslesen, konu, baslik_html):
-    """Bir aboneye e-posta ve push gönderir. (eposta_ok, push_ok) döner."""
+AYLAR = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
+ETIKET = {"SON": "Son gün bugün", "UC": "Son başvuruya 3 gün", "UYGUN": "Sana uygun", "TAKIP": "Takip ettiğin kurum veya unvan"}
+
+
+def tarih(s):
+    try:
+        return f"{int(s[8:10])} {AYLAR[int(s[5:7]) - 1]} {s[:4]}"
+    except Exception:
+        return s or ""
+
+
+def kisa(s, n=60):
+    """Kelimeyi ortadan bölmeden kısaltır."""
+    s = " ".join((s or "").split())
+    return s if len(s) <= n else s[:n].rsplit(" ", 1)[0].rstrip(" ,.;:-") + "…"
+
+
+def gonder(a, eslesen, onek, baslik_html, ilanli=True):
+    """Bir aboneye e-posta ve push gönderir. (eposta_ok, push_ok) döner.
+    onek: kısa başlık (push başlığı). ilanli ise e-posta konusuna ilk ilanın adı da eklenir."""
+    fazla = len(eslesen) - 1
+    konu = f"{onek}: {kisa(eslesen[0][0]['baslik'])}" + (f" ve {fazla} ilan daha" if fazla else "") if ilanli else onek
     iptal = f"{SITE}/?iptal={a['token']}"
     e_ok = p_ok = False
     if a.get("eposta") and BREVO:
         satir = "".join(
             f'<tr><td style="padding:12px 0;border-bottom:1px solid #E1E5EB"><div style="font-size:13px;color:#4A505B">{escape(i.get("kurum") or "")}</div>'
             f'<a href="{SITE}/#/ilan/{i["id"]}" style="font-size:16px;font-weight:600;color:#1B1E23;text-decoration:none">{escape(i["baslik"])}</a>'
-            f'<div style="font-size:13px;color:#4A505B">{"⏰ Son gün bugün" if d == "SON" else "⏰ Son başvuruya 3 gün" if d == "UC" else "✅ Uygunsun" if d == "UYGUN" else "🔔 Takip ettiğin kurum veya unvan" if d == "TAKIP" else "⚠️ Şartları kontrol et"}'
-            f'{" · " + str(i["kadro"]) + " kadro" if i.get("kadro") else ""}{" · Son başvuru " + i["sonBasvuru"] if i.get("sonBasvuru") else ""}</div></td></tr>'
+            f'<div style="font-size:13px;color:#4A505B">{ETIKET.get(d, "Şartları kontrol et")}'
+            f'{" · " + str(i["kadro"]) + " kadro" if i.get("kadro") else ""}{" · Son başvuru " + tarih(i["sonBasvuru"]) if i.get("sonBasvuru") else ""}</div></td></tr>'
             for i, d in eslesen[:25])
         html = (f'<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1B1E23"><h2 style="margin:0 0 4px">{baslik_html}</h2>'
                 f'<p style="color:#4A505B;margin:0 0 8px">Profiline ve takiplerine göre seçildi. Başvurmadan önce şartları resmî ilan metninden doğrula.</p><table width="100%">{satir}</table>'
@@ -119,7 +139,7 @@ def gonder(a, eslesen, konu, baslik_html):
         i0 = eslesen[0][0]
         try:
             webpush(subscription_info=a["push"], vapid_private_key=VAPID, vapid_claims={"sub": f"mailto:{GONDEREN}"}, ttl=86400,
-                    data=json.dumps({"title": konu[:80], "body": i0["baslik"][:120],
+                    data=json.dumps({"title": onek[:60], "body": kisa(i0["baslik"], 90) + (f" ve {fazla} ilan daha" if fazla else f" · {i0['kurum']}" if i0.get("kurum") else ""),
                                      "url": f"{SITE}/#/" + ("uygun" if len(eslesen) > 1 else f"ilan/{i0['id']}")}))
             p_ok = True
         except WebPushException as e:
@@ -177,9 +197,9 @@ def main(eski_yol, yeni_yol):
             es = [] if bos else [(i, d) for i in aktif if (d := uygun(i, profil))]
             es.sort(key=lambda x: (x[1] == "KONTROL", x[0].get("sonBasvuru") or "9999"))
             if es:
-                ok = gonder(a, es, f"Bildirimler açık: senin için {len(es)} güncel ilan", f"Bildirimler açık. Şu an bakabileceğin {len(es)} ilan var")
+                ok = gonder(a, es, f"Bildirimler açık: senin için {len(es)} güncel ilan", f"Bildirimler açık. Şu an bakabileceğin {len(es)} ilan var", False)
             else:
-                ok = gonder(a, [(aktif[0], "KONTROL")] if aktif else [], "Aday Memur bildirimleri açık", "Bildirimler açık. " + ("Sana uygun ilanları gönderebilmemiz için sitede profilini doldur" if bos else "Sana uygun yeni ilan çıktığında haber vereceğiz")) if aktif else (False, False)
+                ok = gonder(a, [(aktif[0], "KONTROL")] if aktif else [], "Aday Memur bildirimleri açık", "Bildirimler açık. " + ("Sana uygun ilanları gönderebilmemiz için sitede profilini doldur" if bos else "Sana uygun yeni ilan çıktığında haber vereceğiz"), False) if aktif else (False, False)
             sb("PATCH", f"{a['_tablo']}?id=eq.{a['id']}", json={"hosgeldin": True})
             sayac[2] += 1
             continue
@@ -190,17 +210,17 @@ def main(eski_yol, yeni_yol):
             hat = [(i, "SON" if i["sonBasvuru"] == bugun else "UC") for i in aktif if i["id"] in izle and i.get("sonBasvuru") in (bugun, uc_gun)]
             if hat:
                 hat.sort(key=lambda x: x[1] != "SON")
-                gonder(a, hat, f"⏰ Son başvuru yaklaşıyor: {hat[0][0]['baslik'][:60]}", "Kaydettiğin ilanlarda son başvuru yaklaşıyor")
+                gonder(a, hat, "Son başvuru bugün" if hat[0][1] == "SON" else "Son başvuruya 3 gün kaldı", "Kaydettiğin ilanlarda son başvuru yaklaşıyor")
                 sayac[2] += 1
         ac = [(i, d) for i in acilan if (d := (None if bos else uygun(i, profil)) or ("KONTROL" if i["id"] in (profil.get("acilis") or []) else None))]
         if ac:
-            gonder(a, ac, f"Başvurular açıldı: {ac[0][0]['baslik'][:60]}", f"{len(ac)} ilanda başvurular açıldı")
+            gonder(a, ac, "Başvurular açıldı", f"{len(ac)} ilanda başvurular açıldı")
         es = [] if bos else [(i, d) for i in taze if (d := uygun(i, profil))]
         if not es:
             continue
         es.sort(key=lambda x: x[1] == "KONTROL")
         tam = all(d == "UYGUN" for _, d in es)
-        e_ok, p_ok = gonder(a, es, f"{len(es)} yeni ilan{' sana uygun' if tam else ''}: {es[0][0]['baslik'][:60]}", f"{'Sana uygun' if tam else 'Senin için'} {len(es)} yeni kamu ilanı")
+        e_ok, p_ok = gonder(a, es, ("Sana uygun yeni ilan" if tam else "Yeni ilan") if len(es) == 1 else f"{'Sana uygun ' if tam else ''}{len(es)} yeni ilan", f"{'Sana uygun' if tam else 'Senin için'} {len(es)} yeni kamu ilanı")
         sayac[0] += e_ok
         sayac[1] += p_ok
     print(f"E-posta: {sayac[0]}, push: {sayac[1]}, hoş geldin/hatırlatma: {sayac[2]}")
@@ -244,12 +264,12 @@ def uygulama_bildirimleri(taze, acilan):
         p = c.get("profil") or {}
         ac = [i for i in acilan if i["id"] in (p.get("acilis") or [])]
         for i in ac[:3]:
-            n += fcm_gonder(erisim, proje, c["token"], f"Başvurular açıldı: {i['baslik'][:80]}", i.get("kurum", ""), i["id"])
+            n += fcm_gonder(erisim, proje, c["token"], "Başvurular açıldı", f"{kisa(i['baslik'], 100)} · {i.get('kurum', '')}".rstrip(" ·"), i["id"])
         es = [(i, d) for i in taze if (d := uygun(i, p))]
         es.sort(key=lambda x: x[1] == "KONTROL")
         for i, d in es[:3]:
-            n += fcm_gonder(erisim, proje, c["token"], ("Sana uygun yeni ilan: " if d == "UYGUN" else "Yeni ilan: ") + i["baslik"][:80],
-                            i.get("kurum", "") + (f" · Son başvuru {i['sonBasvuru']}" if i.get("sonBasvuru") else ""), i["id"])
+            n += fcm_gonder(erisim, proje, c["token"], "Sana uygun yeni ilan" if d == "UYGUN" else "Takip ettiğin yeni ilan" if d == "TAKIP" else "Yeni ilan",
+                            " · ".join(x for x in [kisa(i["baslik"], 100), i.get("kurum"), f"Son başvuru {tarih(i['sonBasvuru'])}" if i.get("sonBasvuru") else ""] if x), i["id"])
         if len(es) > 3:
             n += fcm_gonder(erisim, proje, c["token"], f"{len(es)} yeni ilan var", "Tümünü görmek için dokun", "")
     print(f"Uygulama bildirimi: {n}")

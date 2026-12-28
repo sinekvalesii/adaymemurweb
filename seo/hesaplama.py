@@ -227,6 +227,18 @@ DIL_HESAP += DIGER
 HESAP_TARIH = {x: "2026-12-28" for x in ("kpss-puan-hesaplama.html", "yds-yokdil-puan-hesaplama.html", "yks-puan-hesaplama.html", "ales-puan-hesaplama.html", "dgs-puan-hesaplama.html", "sinav-puan-hesaplama.html")}
 
 
+ANAHTAR_K = {"KPSS puan hesaplama": "kpss puan hesaplama, kpss p94 hesaplama, kpss p93 hesaplama, kpss p3 hesaplama, kpss net hesaplama, kpss kaç net kaç puan",
+             "YDS ve YÖKDİL puan hesaplama": "yds puan hesaplama, yökdil puan hesaplama, yds bir doğru kaç puan, yds net hesaplama",
+             "YKS puan hesaplama": "yks puan hesaplama, tyt puan hesaplama, ayt puan hesaplama, say puan hesaplama, ea puan hesaplama, söz puan hesaplama, obp hesaplama",
+             "ALES puan hesaplama": "ales puan hesaplama, ales sayısal puan, ales eşit ağırlık puan, ales sözel puan, ales net hesaplama",
+             "DGS puan hesaplama": "dgs puan hesaplama, dgs sayısal puan, dgs eşit ağırlık, dgs sözel puan, öbp hesaplama",
+             "Sınav puan hesaplama": "sınav puan hesaplama, ösym puan hesaplama, kpss yks ales dgs yds puan hesaplama"}
+
+
+def _anahtar(ad):
+    return ANAHTAR_K.get(ad, ad.lower())
+
+
 def _uygulama(ad, url, aciklama):
     return {"@context": "https://schema.org", "@type": "WebApplication", "name": ad, "url": url, "description": aciklama,
             "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "tr",

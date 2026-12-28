@@ -61,7 +61,7 @@ BAG = {"il": set(), "kurum": {}}
 # Rehber sayfalarının içeriğinin son değiştiği gün (site haritasında lastmod; her yayında bugünün tarihi verilmez)
 from rehber_ek import EK_REHBERLER, EK_TARIH
 from rehber_ek2 import EK_REHBERLER2, EK2_TARIH
-from hesaplama import HESAPLAYICILAR, HESAP_TARIH, HESAP_CSS, _uygulama
+from hesaplama import HESAPLAYICILAR, HESAP_TARIH, HESAP_CSS, _uygulama, _anahtar
 
 REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-26", "memur-olma-sartlari.html": "2026-12-27", "4a-4b-4c-4d-nedir.html": "2026-12-27",
                 "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-28",
@@ -964,7 +964,12 @@ def main(site, base):
         (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_, iz=[(ad_, yol_)]), encoding="utf-8")
         url_listesi.append((f"{base}/{yol_}", REHBER_TARIH.get(yol_)))
     for yol_, bas_, acik_, govde_, sss_, ad_, uyg_ in HESAPLAYICILAR:
-        (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_ + sss_html(sss_), HESAP_CSS + ld(_uygulama(uyg_, f"{base}/{yol_}", acik_)),
+        _ek = (HESAP_CSS + ld(_uygulama(uyg_, f"{base}/{yol_}", acik_)) + f'<meta name="twitter:title" content="{e(bas_)}"><meta name="twitter:description" content="{e(acik_)}">'
+               + f'<meta name="keywords" content="{e(_anahtar(uyg_))}">')
+        if sss_:
+            _ek += ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", c)}} for q, c in sss_]})
+        (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_ + sss_html(sss_), _ek,
                                        iz=[(ad_, yol_)]), encoding="utf-8")
         url_listesi.append((f"{base}/{yol_}", REHBER_TARIH.get(yol_)))
     for yol_, bas_, acik_, govde_, sss_, ad_ in EK_REHBERLER + EK_REHBERLER2:

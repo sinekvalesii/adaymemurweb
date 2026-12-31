@@ -262,20 +262,20 @@ GYS_SSS = [
 
 # (yol, title, description, govde, sss, kırıntı adı)
 EK_REHBERLER2 = [
-    ("memur-maasi-nasil-hesaplanir.html", "Memur Maaşı Nasıl Hesaplanır? Gösterge, Katsayı, Ek Gösterge, Taban ve Kıdem Aylığı | Aday Memur",
-     "Memur maaşı hesaplama: gösterge × aylık katsayı, ek gösterge, taban aylık (1000 × katsayı), kıdem aylığı (yıl × 20), yan ödeme, tazminat ve kesintiler; katsayılar ne zaman değişir?",
+    ("memur-maasi-nasil-hesaplanir.html", "Memur Maaşı Nasıl Hesaplanır? Gösterge, Katsayı, Tazminat",
+     "Memur maaşı nasıl hesaplanır? Gösterge × katsayı, ek gösterge, taban ve kıdem aylığı, yan ödeme, tazminat ve kesintiler; katsayılar ne zaman değişir?",
      MAAS_REHBERI, MAAS_SSS, "Memur maaşı nasıl hesaplanır?"),
-    ("memur-derece-ve-kademe-nedir.html", "Memurlarda Derece ve Kademe Nedir? Kademe İlerlemesi ve Derece Yükselmesi | Aday Memur",
-     "Memur derece ve kademe nedir, lise, önlisans ve lisans mezunu hangi dereceden başlar, kademe ilerlemesi ve derece yükselmesi şartları neler? 657 sayılı Kanun md. 36, 64 ve 68'e göre.",
+    ("memur-derece-ve-kademe-nedir.html", "Memurlarda Derece ve Kademe Nedir? İlerleme ve Yükselme",
+     "Memur derece ve kademe nedir? Lise, önlisans ve lisans mezunu hangi dereceden başlar, kademe ilerlemesi ve derece yükselmesi nasıl olur?",
      DERECE_REHBERI, DERECE_SSS, "Derece ve kademe nedir?"),
-    ("memur-tayini-nasil-yapilir.html", "Memur Tayini Nasıl Yapılır? Eş Durumu, Sağlık Mazereti ve Hizmet Bölgesi | Aday Memur",
-     "Memur tayini ne zaman ve nasıl yapılır? Hizmet bölgeleri ve zorunlu çalışma süreleri, eş durumu (360 gün prim şartı), sağlık ve can güvenliği mazereti, kurumlar arası naklen atama.",
+    ("memur-tayini-nasil-yapilir.html", "Memur Tayini Nasıl Yapılır? Eş Durumu ve Sağlık Mazereti",
+     "Memur tayini ne zaman, nasıl yapılır? Hizmet bölgeleri ve zorunlu süreler, eş durumu (360 gün prim), sağlık ve can güvenliği mazereti, kurumlar arası nakil.",
      TAYIN_REHBERI, TAYIN_SSS, "Memur tayini nasıl yapılır?"),
-    ("memurlar-ek-is-yapabilir-mi.html", "Memurlar Ek İş Yapabilir mi? Ticaret Yasağı, Şirket Ortaklığı ve İzinli İşler | Aday Memur",
-     "Memur ek iş yapabilir mi, şirket ortağı olabilir mi? 657 sayılı Kanun md. 28 ticaret yasağı, izin verilen kurul üyelikleri, limited ve anonim şirket ortaklığı şartı, eş için 15 gün bildirim.",
+    ("memurlar-ek-is-yapabilir-mi.html", "Memurlar Ek İş Yapabilir mi? Ticaret Yasağı ve İstisnalar",
+     "Memur ek iş yapabilir mi, şirket ortağı olabilir mi? 657 md. 28 ticaret yasağı, izin verilen işler, limited ve anonim şirket ortaklığı, eşler için bildirim.",
      EKIS_REHBERI, EKIS_SSS, "Memurlar ek iş yapabilir mi?"),
-    ("gorevde-yukselme-ve-unvan-degisikligi-sinavi.html", "Görevde Yükselme ve Unvan Değişikliği Sınavı Nedir? Şartlar, 70 Puan ve Atama | Aday Memur",
-     "Görevde yükselme ve unvan değişikliği sınavı nedir, kimler başvurabilir? Öğrenim ve hizmet süresi şartları, yazılı ve sözlü sınav (en az 70 puan), başarı sıralaması ve atama; Genel Yönetmelik'e göre.",
+    ("gorevde-yukselme-ve-unvan-degisikligi-sinavi.html", "Görevde Yükselme ve Unvan Değişikliği Sınavı Şartları",
+     "Görevde yükselme ve unvan değişikliği sınavına kimler girer? Öğrenim ve hizmet süresi şartı, yazılı ve sözlü sınavda 70 puan, sıralama ve atama.",
      GYS_REHBERI, GYS_SSS, "Görevde yükselme ve unvan değişikliği"),
 ]
 

@@ -292,23 +292,23 @@ KPSS_BASVURU_SSS = [('KPSS başvurusu nereden yapılır?', 'Başvuru ÖSYM Aday 
 # (yol, title, description, govde, sss, kırıntı adı)
 EK_REHBERLER3 = [
 
-    ('kpss-ile-yerlestikten-sonra-ne-yapilir.html', 'KPSS ile Yerleştikten Sonra Ne Yapılır? Atama Belgeleri ve Göreve Başlama Süresi | Aday Memur',
+    ('kpss-ile-yerlestikten-sonra-ne-yapilir.html', 'KPSS ile Yerleştikten Sonra Ne Yapılır? Belgeler ve Süre',
      'KPSS ile yerleştin mi? Sonuç nasıl öğrenilir, kurum hangi belgeleri ister, belge teslimi, tebliğ, 15 gün içinde göreve başlama ve başlamazsan ne olur.',
      YERLESME_REHBERI, YERLESME_SSS, 'KPSS ile yerleştikten sonra'),
 
-    ('memur-emekliligi.html', 'Memur Emekliliği: Emeklilik Yaşı, Hizmet Süresi ve Emekli İkramiyesi | Aday Memur',
+    ('memur-emekliligi.html', 'Memur Emekliliği: Emeklilik Yaşı, Hizmet Süresi, İkramiye',
      "Memurlar kaç yaşında emekli olur? 1999 öncesi, 1999-2008 ve 2008 sonrası şartlar, EYT, 65 yaş haddi ve emekli ikramiyesi hesabı; 5434 ve 5510'a göre.",
      EMEKLILIK_REHBERI, EMEKLILIK_SSS, 'Memur emekliliği'),
 
-    ('memur-sendikalari.html', 'Memur Sendikaları: Sendika Üyeliği, Toplu Sözleşme ve Sendika Ödeneği | Aday Memur',
+    ('memur-sendikalari.html', 'Memur Sendikaları: Üyelik, Toplu Sözleşme, Sendika Ödeneği',
      "Memur sendikasına kimler üye olabilir, üyelik ve çekilme nasıl yapılır, toplu sözleşme ve Hakem Kurulu süreci, sendika ödeneği kimlere ödenir? 4688'e göre.",
      SENDIKA_REHBERI, SENDIKA_SSS, 'Memur sendikaları'),
 
-    ('adalet-bakanligi-personel-alimi-sartlari.html', 'Adalet Bakanlığı Personel Alımı Şartları: Zabıt Kâtibi, İnfaz Koruma, Mübaşir | Aday Memur',
+    ('adalet-bakanligi-personel-alimi-sartlari.html', 'Adalet Bakanlığı Alım Şartları: Zabıt Kâtibi, İnfaz Koruma',
      'Zabıt kâtibi, mübaşir ve infaz ve koruma memuru olma şartları: KPSS puanı, 90 kelime klavye sınavı, yaş, boy ve kilo, sözlü sınav ve başvuru yeri.',
      ADALET_REHBERI, ADALET_SSS, 'Adalet Bakanlığı personel alımı'),
 
-    ('kpss-basvurusu-nasil-yapilir.html', 'KPSS Başvurusu Nasıl Yapılır? ÖSYM AİS ile Adım Adım Başvuru Rehberi | Aday Memur',
+    ('kpss-basvurusu-nasil-yapilir.html', 'KPSS Başvurusu Nasıl Yapılır? ÖSYM AİS ile Adım Adım',
      "KPSS başvurusu ÖSYM AİS'ten nasıl yapılır? Şifre, fotoğraf, sınav merkezi, ücret ödeme, geç başvuru ve sınava giriş belgesi adım adım.",
      KPSS_BASVURU_REHBERI, KPSS_BASVURU_SSS, 'KPSS başvurusu'),
 

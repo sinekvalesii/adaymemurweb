@@ -28,10 +28,10 @@ PLAY = "https://play.google.com/store/apps/details?id=com.selcukyus.adaymemur"
 ANAHTAR = [
     ("zabita-memuru-alimi", "Zabıta memuru alımı", r"zabita"),
     ("guvenlik-gorevlisi-alimi", "Güvenlik görevlisi alımı", r"guvenlik gorevli|koruma ve guvenlik|ozel guvenlik"),
-    ("vhki-veri-hazirlama-alimi", "VHKİ (veri hazırlama ve kontrol işletmeni) alımı", r"veri hazirlama|vhki"),
+    ("vhki-veri-hazirlama-alimi", "VHKİ veri hazırlama ve kontrol işletmeni alımı", r"veri hazirlama|vhki"),
     ("buro-personeli-alimi", "Büro personeli alımı", r"buro personel|buro memuru|sekreter"),
     ("temizlik-personeli-alimi", "Temizlik personeli alımı", r"temizlik"),
-    ("saglik-personeli-alimi", "Sağlık personeli alımı (hemşire, ebe, sağlık teknikeri)", r"hemsire|ebe\b|saglik personel|saglik teknik|saglik memuru|tibbi|eczaci|hekim|fizyoterapist|diyetisyen|ebe "),
+    ("saglik-personeli-alimi", "Sağlık personeli alımı: hemşire, ebe, tekniker", r"hemsire|ebe\b|saglik personel|saglik teknik|saglik memuru|tibbi|eczaci|hekim|fizyoterapist|diyetisyen|ebe "),
     ("polis-bekci-asker-alimi", "Polis, bekçi ve asker alımı", r"polis|bekci|jandarma|astsubay|uzman erbas|subay|sozlesmeli er"),
     ("itfaiye-eri-alimi", "İtfaiye eri alımı", r"itfaiye"),
     ("sofor-alimi", "Şoför alımı", r"sofor|surucu"),
@@ -49,7 +49,7 @@ ANAHTAR = [
     ("infaz-koruma-memuru-alimi", "İnfaz ve koruma memuru alımı", r"infaz"),
     ("polis-alimi", "Polis alımı", r"\bpolis"),
     ("jandarma-astsubay-uzman-erbas-alimi", "Jandarma, astsubay ve uzman erbaş alımı", r"jandarma|astsubay|uzman erbas|sahil guvenlik"),
-    ("adliye-personeli-alimi", "Zabıt kâtibi, mübaşir ve adliye personeli alımı", r"zabit katibi|mubasir|adliye|icra katibi|adalet bakanligi"),
+    ("adliye-personeli-alimi", "Zabıt kâtibi, mübaşir, adliye personeli alımı", r"zabit katibi|mubasir|adliye|icra katibi|adalet bakanligi"),
     ("psikolog-sosyal-calismaci-alimi", "Psikolog ve sosyal çalışmacı alımı", r"psikolog|sosyal calismaci|cocuk gelisimci"),
     ("asci-garson-alimi", "Aşçı ve garson alımı", r"asci|garson|bulasik"),
     ("bekci-alimi", "Bekçi ve çarşı-mahalle bekçisi alımı", r"bekci"),
@@ -70,6 +70,12 @@ REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-26", "memur-olma-sartlari.html
                 "kpss-tercih-nasil-yapilir.html": "2026-12-29", "kpss-olmadan-memur-olunur-mu.html": "2026-12-30",
                 "sozlesmeli-personel-4b-nedir.html": "2026-12-27", **EK_TARIH, **EK2_TARIH, **EK3_TARIH, **EK4_TARIH, **HESAP_TARIH,
                 "memur-disiplin-cezalari.html": "2026-12-28", "memurluktan-istifa.html": "2026-12-28"}
+# Article şeması için ilk yayın günleri (SEO_LOG.md). EK3/EK4 rehberleri Article şemasını kendisi ekler.
+YAYIN = {"aday-memur-nedir.html": "2026-12-15", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
+         "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-24", "kpss-tercih-nasil-yapilir.html": "2026-12-24",
+         "kpss-olmadan-memur-olunur-mu.html": "2026-12-25", "sozlesmeli-personel-4b-nedir.html": "2026-12-27", **EK_TARIH, **EK2_TARIH}
+# Başlık 60 karakteri geçerse arama sonucunda kesilmesin diye marka eki düşer
+MARKA = " | Aday Memur"
 
 
 def slug(s):
@@ -132,6 +138,15 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
     """iz: [(ad, yol), ...] ana sayfadan bu sayfaya kırıntı yolu (son öğe bu sayfa)."""
     url = f"{base}/{yol}"
     kok = "../" if "/" in yol else ""
+    if len(baslik) > 60 and baslik.endswith(MARKA):
+        baslik = baslik[:-len(MARKA)]
+    if yol in YAYIN and '"@type": "Article"' not in ek_head:
+        ek_head += ld({"@context": "https://schema.org", "@type": "Article", "headline": baslik.split(" | ")[0], "description": aciklama,
+                       "inLanguage": "tr", "datePublished": YAYIN[yol], "dateModified": REHBER_TARIH.get(yol) or YAYIN[yol],
+                       "mainEntityOfPage": url, "image": f"{base}/og.png", "author": {"@type": "Organization", "name": "Aday Memur", "url": f"{base}/"},
+                       "publisher": {"@type": "Organization", "name": "Aday Memur", "url": f"{base}/"}})
+    makale = '"@type": "Article"' in ek_head
+    og_tur = ("article" + (f'"><meta property="article:modified_time" content="{e(REHBER_TARIH[yol])}' if yol in REHBER_TARIH else "")) if makale else "website"
     kirinti = ""
     if iz:
         adimlar = [("Ana sayfa", "")] + list(iz)
@@ -142,13 +157,13 @@ def sayfa(base, yol, baslik, aciklama, govde, ek_head="", iz=None):
             for n, (ad, y) in enumerate(adimlar)) + "</div>"
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(baslik)}</title><meta name="description" content="{e(aciklama)}"><link rel="canonical" href="{e(url)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Aday Memur"><meta property="og:title" content="{e(baslik)}">
+<meta property="og:type" content="{og_tur}"><meta property="og:site_name" content="Aday Memur"><meta property="og:title" content="{e(baslik)}">
 <meta property="og:description" content="{e(aciklama)}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(base)}/og.png">
 <meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{kok}favicon.svg"><meta name="theme-color" content="#F4F6F9">
 <link rel="alternate" type="application/rss+xml" title="Aday Memur ilanları" href="{e(base)}/rss.xml"><link rel="stylesheet" href="{kok}style.css?v={STIL_V}"><style>{CSS}</style>
 <script>try{{var t=JSON.parse(localStorage.getItem("am_tema"));if(t===null)t=matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("koyu",t);document.querySelector("meta[name=theme-color]").content=t?"#0F1115":"#F4F6F9"}}catch(e){{}}</script>{ek_head}</head><body>{ust_menu(kok)}<main>{kirinti}{govde}</main>
 <footer>Aday Memur bağımsız bir uygulamadır; hiçbir kamu kurumuyla bağlantısı yoktur ve başvuru almaz. Bilgiler resmî kaynaklardan derlenir; başvurmadan önce resmî ilanı oku.<br>
-<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-olmadan-memur-olunur-mu.html">KPSS olmadan memur olunur mu?</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-turleri.html">KPSS puan türleri</a> · <a href="{kok}kpss-puan-hesaplama.html">KPSS puan hesaplama</a> · <a href="{kok}sinav-puan-hesaplama.html">YKS, ALES, DGS ve YDS puan hesaplama</a> · <a href="{kok}kpss-basvurusu-nasil-yapilir.html">KPSS başvurusu nasıl yapılır?</a> · <a href="{kok}kpss-tercih-nasil-yapilir.html">KPSS tercihi nasıl yapılır?</a> · <a href="{kok}kpss-ile-yerlestikten-sonra-ne-yapilir.html">KPSS ile yerleştikten sonra</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}4a-4b-4c-4d-nedir.html">4/A, 4/B, 4/C, 4/D</a> · <a href="{kok}sozlesmeli-personel-4b-nedir.html">Sözleşmeli personel (4/B)</a> · <a href="{kok}memur-izinleri.html">Memur izinleri</a> · <a href="{kok}memurluktan-istifa.html">Memurluktan istifa</a> · <a href="{kok}memur-disiplin-cezalari.html">Disiplin cezaları</a> · <a href="{kok}guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html">Güvenlik soruşturması</a> · <a href="{kok}memur-maasi-nasil-hesaplanir.html">Memur maaşı hesaplama</a> · <a href="{kok}memur-derece-ve-kademe-nedir.html">Derece ve kademe</a> · <a href="{kok}memur-tayini-nasil-yapilir.html">Memur tayini</a> · <a href="{kok}memurlar-ek-is-yapabilir-mi.html">Memur ek iş yasağı</a> · <a href="{kok}gorevde-yukselme-ve-unvan-degisikligi-sinavi.html">Görevde yükselme</a> · <a href="{kok}memur-emekliligi.html">Memur emekliliği</a> · <a href="{kok}memur-sendikalari.html">Memur sendikaları</a> · <a href="{kok}adalet-bakanligi-personel-alimi-sartlari.html">Adalet Bakanlığı alım şartları</a> · <a href="{kok}zabita-memuru-olma-sartlari.html">Zabıta memuru olma şartları</a> · <a href="{kok}saglik-bakanligi-personel-alimi-sartlari.html">Sağlık Bakanlığı alım şartları</a> · <a href="{kok}bekci-olma-sartlari.html">Bekçi olma şartları</a> · <a href="{kok}polis-olma-sartlari.html">Polis olma şartları</a> · <a href="{kok}diyanet-personel-alimi-sartlari.html">Diyanet personel alımı</a> · <a href="{kok}kariyer-kapisi-basvuru-nasil-yapilir.html">Başvuru rehberi</a> · <a href="{kok}aday-memur-nedir.html">Aday memur nedir?</a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:inherit;font-size:18px">×</button></div>
+<a href="{kok}ilanlar/">Tüm ilanlar</a> · <a href="{kok}ilanlar/kpss-ilanlari.html">KPSS ilanları</a> · <a href="{kok}ilanlar/kpss-sartsiz-alimlar.html">KPSS şartsız alımlar</a> · <a href="{kok}kpss-takvimi.html">KPSS takvimi</a> · <a href="{kok}kpss-taban-puanlari.html">KPSS taban puanları</a> · <a href="{kok}kpss-puan-hesaplama.html">KPSS puan hesaplama</a> · <a href="{kok}memur-olma-sartlari.html">Memur olma şartları</a> · <a href="{kok}memur-maasi-nasil-hesaplanir.html">Memur maaşı hesaplama</a> · <a href="{kok}rehberler.html"><b>Tüm rehberler</b></a> · <a href="{PLAY}">Android uygulaması</a> · Yapım: selcukyus</footer><div id="ub"><b style="flex:1">Bu ilanları uygulamada takip et, yeni ilan çıkınca bildirim al</b><a id="ub-a" style="background:#ffd60a;color:#15181d;padding:8px 12px;border-radius:10px;font-weight:700;text-decoration:none">Aç</a><button id="ub-x" aria-label="Kapat" style="background:none;border:0;color:inherit;font-size:18px">×</button></div>
 <script>(function(){{try{{if(!/Android/i.test(navigator.userAgent)||/; wv\\)/.test(navigator.userAgent)||localStorage.getItem("am_ub"))return;var b=document.getElementById("ub"),a=document.getElementById("ub-a");a.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.selcukyus.adaymemur;S.browser_fallback_url="+encodeURIComponent("{PLAY}&referrer=utm_source%3Dsite%26utm_medium%3Dbanner")+";end";b.style.display="flex";document.getElementById("ub-x").onclick=function(){{b.style.display="none";try{{localStorage.setItem("am_ub","1")}}catch(e){{}}}};}}catch(e){{}}}})();</script>
 <script>(function(){{var h=document.documentElement;document.getElementById("tema").onclick=function(){{var k=h.classList.toggle("koyu");try{{localStorage.setItem("am_tema",JSON.stringify(k))}}catch(e){{}}}};try{{if(Object.keys(localStorage).some(function(k){{return/^sb-.*-auth-token$/.test(k)}}))document.getElementById("hesap").textContent="Hesabım"}}catch(e){{}}}})();</script>
 <script data-goatcounter="https://adaymemur.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>"""
@@ -279,7 +294,10 @@ def ilan_sayfasi(i, metin, base, benzer=()):
         govde = f'<div class="kutu uyari"><b>Bu ilanın başvuru süresi {e(tarih(i["sonBasvuru"]))} tarihinde doldu.</b> Aşağıda başvurusu devam eden benzer ilanlar var; <a href="../ilanlar/">tüm güncel ilanlar</a>.</div>' + govde
     t_ad, t_slug = TUR.get(i.get("tur") or "diger", TUR["diger"])
     iz = [("Tüm ilanlar", "ilanlar/"), (f"{t_ad} alımı", f"ilanlar/{t_slug}.html"), (i["baslik"][:70], f"ilan/{i['id']}.html")]
-    ozet = re.sub(r"\s+", " ", f"{i.get('kurum') or ''} {iller(i)} {i['baslik']}. Son başvuru: {son}. KPSS: {kpss}. Öğrenim: {eg}.").strip()
+    kurum_ = i.get('kurum') or ''
+    if kurum_ and katla(kurum_) in katla(i['baslik']):
+        kurum_ = ""  # başlık kurumu zaten içeriyorsa açıklamada iki kez yazılmasın
+    ozet = re.sub(r"\s+", " ", f"{kurum_} {iller(i)} {i['baslik']}. Son başvuru: {son}. KPSS: {kpss}. Öğrenim: {eg}.").strip()
     # Süresi dolan ilan dizinden çıkar (Google süresi geçmiş iş ilanlarının kaldırılmasını ister); sayfa 30 gün durur, bağlantıları izlenir.
     return sayfa(base, f"ilan/{i['id']}.html", ilan_basligi(i, k), ozet[:158], govde, NOINDEX if (k is not None and k < 0) else jobposting(i, metin), iz)
 
@@ -312,7 +330,7 @@ def liste_sayfasi(base, yol, h1, aciklama, ilanlar, gezinti, giris="", sss=(), b
     giris = f"<div class='kutu'>{giris}</div>" if giris else ""
     # Önce ilanlar, sonra kategori gezintisi: ziyaretçi listeyi görmek için etiket yığınını geçmek zorunda kalmasın
     ust = f"<p><a class='btn b1' href='{kok or './'}#/'>{ik("ara", kok)} Ara ve filtrele</a><a class='btn b2' href='#kategori'>Kategoriler {ik("asagi", kok)}</a></p>"
-    govde = f"<h1>{e(h1)}</h1><p class='kurum'>{e(aciklama)}</p>{ust}<ul class='l'>{''.join(satir(i, kok) for i in ilanlar)}</ul>{giris}<div id='kategori'></div>{gezinti}{sss_html(sss)}" if ilanlar else \
+    govde = f"<h1>{e(h1)}</h1><p class='kurum'>{e(aciklama)}</p>{ust}<h2>Başvurusu açık ilanlar ({len(ilanlar)})</h2><ul class='l'>{''.join(satir(i, kok) for i in ilanlar)}</ul>{giris}<div id='kategori'></div>{gezinti}{sss_html(sss)}" if ilanlar else \
         f"<h1>{e(h1)}</h1><p>Şu an bu başlıkta başvurusu açık ilan yok. Yeni ilan çıkınca haber almak için <a href='{PLAY}'>uygulamayı indir</a> ya da <a href='{kok}ilanlar/'>tüm güncel ilanlara</a> bak.</p>{giris}{gezinti}{sss_html(sss)}"
     iz = [("Tüm ilanlar", "ilanlar/")] + ([(h1, yol)] if yol != "ilanlar/" else [])
     # Açık ilanı olmayan liste sayfası boş/ince içerik sayılır: dizine eklenmez ama bağlantıları izlenir.
@@ -353,7 +371,7 @@ LANDING = [
      "Önlisans mezunlarının başvurabileceği {n} güncel kamu ilanı. KPSS P93 şartları, bölüm şartları, kadro yerleri ve son başvuru tarihleri.",
      "<p>Önlisans mezunu memur alımlarında çoğunlukla KPSS P93 puanı ve belirli bölümlerden mezuniyet istenir. Bölüm şartı olan ilanlarda kabul edilen bölümler ilan sayfasında yazar.</p>",
      KPSS_SSS, _egitimli("onlisans")),
-    ("ilanlar/lisans-mezunu-memur-alimi.html", "Lisans mezunu memur ve personel alımı", "Lisans Mezunu Memur Alımı {yil}: P3 ve Uzman Yardımcılığı İlanları | Aday Memur",
+    ("ilanlar/lisans-mezunu-memur-alimi.html", "Lisans mezunu memur ve personel alımı", "Lisans Mezunu Memur Alımı {yil}: P3 İlanları | Aday Memur",
      "Lisans (üniversite) mezunlarının başvurabileceği {n} güncel kamu ilanı. KPSS P3 ve diğer puan şartları, kadro yerleri ve son başvuru tarihleri.",
      "<p>Lisans mezunları için ilanlar KPSS P3 ile alınan memur ve sözleşmeli kadrolardan, KPSS A grubu puanıyla alınan uzman yardımcılığı ve müfettiş yardımcılığı kadrolarına kadar uzanır.</p>",
      KPSS_SSS, _egitimli("lisans")),
@@ -716,7 +734,7 @@ def taban_sayfasi(site, base):
                          ("Taban puanlar nereden alınıyor?", f"ÖSYM'nin her KPSS yerleştirmesinden sonra yayımladığı 'en küçük ve en büyük puanlar' tablolarından. Bu sayfa {e(donem_yazi)} tablolarından otomatik üretilir."),
                          ("Taban puanım yetiyorsa nereden tercih yaparım?", "Merkezi yerleştirme tercihleri ÖSYM'nin tercih kılavuzu yayımlandıktan sonra ÖSYM AİS üzerinden yapılır. Adım adım anlatım için <a href='kpss-tercih-nasil-yapilir.html'>KPSS tercihi nasıl yapılır?</a> rehberine bak. Kurumların kendi ilanları için <a href='ilanlar/kpss-ilanlari.html'>KPSS ilanları</a> sayfasına bak.")])
              + "<p class='not'>Veriler ÖSYM yerleştirme sonuçlarından otomatik çıkarılır ve hata içerebilir. Tercih yapmadan önce ÖSYM'nin resmî tablolarını ve güncel tercih kılavuzunu kontrol et.</p>")
-    return sayfa(base, "kpss-taban-puanlari.html", f"KPSS Taban Puanları {son}: Lise, Önlisans, Lisans Unvan Bazında (P94, P93, P3) | Aday Memur",
+    return sayfa(base, "kpss-taban-puanlari.html", f"KPSS Taban Puanları {son}: Lise, Önlisans, Lisans | Aday Memur",
                  (f"KPSS {son} en düşük taban puanları: " + ", ".join(ozet) + ". Unvan bazında taban ve tavan puan tablosu, ÖSYM verisiyle.")[:158],
                  govde, iz=[("KPSS taban puanları", "kpss-taban-puanlari.html")])
 
@@ -752,6 +770,57 @@ def takvim_sayfasi(site, base):
                  govde, iz=[("KPSS takvimi", "kpss-takvimi.html")])
 
 
+REHBER_KATEGORI = ["Memur olmak: şartlar, kadro türleri ve başvuru", "KPSS: başvuru, puan ve tercih", "Kurumlara ve mesleklere göre alım şartları",
+                   "Memurluk: maaş, izin, tayin ve özlük hakları", "Puan hesaplama araçları"]
+_MEMUR_OLMAK = {"memur-olma-sartlari.html", "aday-memur-nedir.html", "4a-4b-4c-4d-nedir.html", "sozlesmeli-personel-4b-nedir.html",
+                "kariyer-kapisi-basvuru-nasil-yapilir.html", "guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html", "kpss-olmadan-memur-olunur-mu.html"}
+
+
+def rehber_kategori(y):
+    """Yeni rehberler adlarına göre kendiliğinden bir başlığa girer."""
+    if y in _MEMUR_OLMAK: return REHBER_KATEGORI[0]
+    if "hesaplama" in y and "maas" not in y: return REHBER_KATEGORI[4]
+    if y.startswith("kpss-"): return REHBER_KATEGORI[1]
+    if y.endswith(("-alimi-sartlari.html", "-olma-sartlari.html")): return REHBER_KATEGORI[2]
+    return REHBER_KATEGORI[3]
+
+
+def rehber_dizini(site, base, url_listesi):
+    """rehberler.html: tüm rehberlerin tek sayfalık dizini; her rehbere aynı başlıktaki rehberlerin kutusu eklenir."""
+    adlar = {}
+    for y in list(REHBER_TARIH) + ["kpss-takvimi.html", "kpss-taban-puanlari.html"]:
+        p = site / y
+        if not p.exists():
+            continue
+        m = re.search(r"<div class='iz'[^>]*>.*?<span>(.*?)</span></div>", p.read_text(encoding="utf-8"), re.S)
+        if m:
+            adlar[y] = html.unescape(m.group(1))
+    gruplar = {k: [] for k in REHBER_KATEGORI}
+    for y, ad in adlar.items():
+        gruplar[rehber_kategori(y)].append((y, ad))
+    govde = ("<h1>Memur ve KPSS rehberleri</h1><p class='kurum'>Memur olma şartlarından KPSS tercihine, maaş ve izinlerden kurumların alım şartlarına kadar "
+             f"Aday Memur'daki {len(adlar)} rehber. Her rehber resmî mevzuat ve kılavuzlara dayanır.</p>")
+    for k, v in gruplar.items():
+        if v:
+            govde += f"<div class='kutu'><h2>{e(k)}</h2><ul>" + "".join(f"<li><a href='{e(y)}'>{e(ad)}</a></li>" for y, ad in v) + "</ul></div>"
+    sira = [y for v in gruplar.values() for y, _ in v]
+    ek = ld({"@context": "https://schema.org", "@type": "ItemList", "name": "Memur ve KPSS rehberleri", "itemListElement": [
+        {"@type": "ListItem", "position": n + 1, "url": f"{base}/{y}", "name": adlar[y]} for n, y in enumerate(sira)]})
+    (site / "rehberler.html").write_text(sayfa(base, "rehberler.html", "Memur ve KPSS Rehberleri: Tüm Konular | Aday Memur",
+        f"Memur olma şartları, KPSS başvurusu ve tercihi, maaş, izin, tayin, emeklilik ve kurum alım şartları: {len(adlar)} rehber tek sayfada.",
+        govde, ek, iz=[("Rehberler", "rehberler.html")]), encoding="utf-8")
+    url_listesi.append((f"{base}/rehberler.html", max(REHBER_TARIH.values())))
+    for k, v in gruplar.items():
+        for y, _ in v:
+            digerleri = [(y2, a2) for y2, a2 in v if y2 != y][:8]
+            if not digerleri:
+                continue
+            kutu = (f"<div class='kutu'><b>{e(k)}</b><div class='etiket'>" + "".join(f"<a href='{e(y2)}'>{e(a2)}</a>" for y2, a2 in digerleri)
+                    + "<a href='rehberler.html'><b>Tüm rehberler</b></a></div></div>")
+            p = site / y
+            p.write_text(p.read_text(encoding="utf-8").replace("</main>", kutu + "</main>", 1), encoding="utf-8")
+
+
 def ana_sayfa(site, base, aktif, yil):
     """index.html: adresleri base'e çevirir, başlığı yılla günceller, JS'siz okunan son ilanlar bloğunu ekler."""
     p = site / "index.html"
@@ -759,10 +828,10 @@ def ana_sayfa(site, base, aktif, yil):
         return
     s = p.read_text(encoding="utf-8")
     s = s.replace("https://sinekvalesii.github.io/adaymemurweb", base)
-    s = re.sub(r"<title>.*?</title>", f"<title>Aday Memur: Memur İlanları ve KPSS İlanları {yil} | Kamu Personel Alımları</title>", s, count=1, flags=re.S)
+    s = re.sub(r"<title>.*?</title>", f"<title>Memur İlanları ve KPSS İlanları {yil} | Aday Memur</title>", s, count=1, flags=re.S)
     n = len(aktif)
     s = re.sub(r'<meta name="description" content="[^"]*">',
-               f'<meta name="description" content="Güncel memur ilanları ve KPSS ilanları: başvurusu devam eden {n} kamu personel alımı resmî kaynaklardan. KPSS puanına göre filtre, sana uygun ilanlar ve yeni ilan bildirimi. Ücretsiz.">', s, count=1)
+               f'<meta name="description" content="Güncel memur ve KPSS ilanları: başvurusu açık {n} kamu personel alımı resmî kaynaklardan. KPSS puanına göre filtre ve yeni ilan bildirimi. Ücretsiz.">', s, count=1)
     son = sorted(aktif, key=lambda i: (str(i.get("eklenme") or ""), str(i.get("yayin") or "")), reverse=True)[:25]
     aylar_ = "".join(f" · <a href='{y}'>{e(a)} memur alımları ({n})</a>" for a, y, n in BAG.get("aylar", []))
     blok = (f"<section class='seo-blok' aria-label='Son eklenen ilanlar'><h1>Güncel memur ilanları ve KPSS ilanları {yil}</h1>"
@@ -825,7 +894,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-puan-hesaplama.html'>KPSS puan hesaplama</a><a href='{base}/sinav-puan-hesaplama.html'>YKS, ALES, DGS puan hesaplama</a><a href='{base}/kpss-basvurusu-nasil-yapilir.html'>KPSS başvurusu</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-ile-yerlestikten-sonra-ne-yapilir.html'>Yerleştikten sonra</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/sozlesmeli-personel-4b-nedir.html'>Sözleşmeli personel (4/B)</a><a href='{base}/memur-izinleri.html'>Memur izinleri</a><a href='{base}/memurluktan-istifa.html'>Memurluktan istifa</a><a href='{base}/memur-disiplin-cezalari.html'>Disiplin cezaları</a><a href='{base}/guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html'>Güvenlik soruşturması</a><a href='{base}/memur-maasi-nasil-hesaplanir.html'>Memur maaşı hesaplama</a><a href='{base}/memur-derece-ve-kademe-nedir.html'>Derece ve kademe</a><a href='{base}/memur-tayini-nasil-yapilir.html'>Memur tayini</a><a href='{base}/memurlar-ek-is-yapabilir-mi.html'>Memur ek iş yasağı</a><a href='{base}/gorevde-yukselme-ve-unvan-degisikligi-sinavi.html'>Görevde yükselme</a><a href='{base}/memur-emekliligi.html'>Memur emekliliği</a><a href='{base}/memur-sendikalari.html'>Memur sendikaları</a><a href='{base}/adalet-bakanligi-personel-alimi-sartlari.html'>Adalet Bakanlığı alım şartları</a><a href='{base}/zabita-memuru-olma-sartlari.html'>Zabıta memuru olma şartları</a><a href='{base}/saglik-bakanligi-personel-alimi-sartlari.html'>Sağlık Bakanlığı alım şartları</a><a href='{base}/bekci-olma-sartlari.html'>Bekçi olma şartları</a><a href='{base}/polis-olma-sartlari.html'>Polis olma şartları</a><a href='{base}/diyanet-personel-alimi-sartlari.html'>Diyanet personel alımı</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/rehberler.html'><b>Tüm rehberler</b></a><a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-puan-hesaplama.html'>KPSS puan hesaplama</a><a href='{base}/sinav-puan-hesaplama.html'>YKS, ALES, DGS puan hesaplama</a><a href='{base}/kpss-basvurusu-nasil-yapilir.html'>KPSS başvurusu</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-ile-yerlestikten-sonra-ne-yapilir.html'>Yerleştikten sonra</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/sozlesmeli-personel-4b-nedir.html'>Sözleşmeli personel (4/B)</a><a href='{base}/memur-izinleri.html'>Memur izinleri</a><a href='{base}/memurluktan-istifa.html'>Memurluktan istifa</a><a href='{base}/memur-disiplin-cezalari.html'>Disiplin cezaları</a><a href='{base}/guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html'>Güvenlik soruşturması</a><a href='{base}/memur-maasi-nasil-hesaplanir.html'>Memur maaşı hesaplama</a><a href='{base}/memur-derece-ve-kademe-nedir.html'>Derece ve kademe</a><a href='{base}/memur-tayini-nasil-yapilir.html'>Memur tayini</a><a href='{base}/memurlar-ek-is-yapabilir-mi.html'>Memur ek iş yasağı</a><a href='{base}/gorevde-yukselme-ve-unvan-degisikligi-sinavi.html'>Görevde yükselme</a><a href='{base}/memur-emekliligi.html'>Memur emekliliği</a><a href='{base}/memur-sendikalari.html'>Memur sendikaları</a><a href='{base}/adalet-bakanligi-personel-alimi-sartlari.html'>Adalet Bakanlığı alım şartları</a><a href='{base}/zabita-memuru-olma-sartlari.html'>Zabıta memuru olma şartları</a><a href='{base}/saglik-bakanligi-personel-alimi-sartlari.html'>Sağlık Bakanlığı alım şartları</a><a href='{base}/bekci-olma-sartlari.html'>Bekçi olma şartları</a><a href='{base}/polis-olma-sartlari.html'>Polis olma şartları</a><a href='{base}/diyanet-personel-alimi-sartlari.html'>Diyanet personel alımı</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -936,31 +1005,31 @@ def main(site, base):
     idx = site / "ilanlar/index.html"
     idx.write_text(idx.read_text(encoding="utf-8").replace("<div id='kategori'></div>", "<div id='kategori'></div>" + dizin, 1), encoding="utf-8")
     # Rehber ve takvim sayfaları
-    (site / "aday-memur-nedir.html").write_text(sayfa(base, "aday-memur-nedir.html", "Aday Memur Nedir? Adaylık Süresi, Temel Eğitim, Staj ve Asalet Tasdiki (2026) | Aday Memur",
+    (site / "aday-memur-nedir.html").write_text(sayfa(base, "aday-memur-nedir.html", "Aday Memur Nedir? Adaylık Süresi, Eğitim ve Asalet Tasdiki",
         "Aday memur nedir, adaylık kaç yıl sürer? Temel eğitim, hazırlayıcı eğitim, staj, sınavlar, 60 geçme notu ve asalet tasdiki; 2026 yönetmeliğine göre.",
         ADAY_MEMUR + sss_html(ADAY_MEMUR_SSS), iz=[("Aday memur nedir?", "aday-memur-nedir.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/aday-memur-nedir.html", REHBER_TARIH["aday-memur-nedir.html"]))
-    (site / "memur-olma-sartlari.html").write_text(sayfa(base, "memur-olma-sartlari.html", "Memur Olma Şartları: 657 Sayılı Kanun'a Göre Genel ve Özel Şartlar | Aday Memur",
-        "Memur olma şartları nelerdir? Yaş, öğrenim, adli sicil, askerlik ve güvenlik soruşturması şartları; 657 sayılı Devlet Memurları Kanunu madde 48'e göre özet ve güncel ilanlar.",
+    (site / "memur-olma-sartlari.html").write_text(sayfa(base, "memur-olma-sartlari.html", "Memur Olma Şartları: 657 Sayılı Kanun Genel ve Özel Şartlar",
+        "Memur olma şartları nelerdir? Yaş, öğrenim, adli sicil, askerlik ve güvenlik soruşturması; 657 sayılı Kanun madde 48'e göre özet ve güncel ilanlar.",
         MEMUR_SARTLARI + sss_html(MEMUR_SARTLARI_SSS), iz=[("Memur olma şartları", "memur-olma-sartlari.html")]), encoding="utf-8")
     url_listesi.append((f"{base}/memur-olma-sartlari.html", REHBER_TARIH["memur-olma-sartlari.html"]))
     for yol_, bas_, acik_, govde_, ad_ in [
-        ("kpss-olmadan-memur-olunur-mu.html", "KPSS Olmadan Memur Olunur mu? İŞKUR, EKPSS ve KPSS'siz Kamu İşleri | Aday Memur",
+        ("kpss-olmadan-memur-olunur-mu.html", "KPSS Olmadan Memur Olunur mu? İŞKUR, EKPSS ve Diğer Yollar",
          "KPSS'siz memur olunur mu? İŞKUR kuralı işçi alımları, engelliler için EKPSS, ALES ile akademik kadrolar ve kendi sınavını yapan kurumlar; resmî kaynaklı rehber.",
          KPSSSIZ_REHBER + sss_html(KPSSSIZ_SSS), "KPSS olmadan memur olunur mu?"),
-        ("kpss-tercih-nasil-yapilir.html", "KPSS Tercihi Nasıl Yapılır? Nitelik Kodları, 30 Tercih ve Yerleştirme | Aday Memur",
-         "KPSS merkezi yerleştirme tercihi nasıl yapılır? ÖSYM AİS'te tercih, nitelik kodları, en fazla 30 tercih, eşit puan kuralı ve itiraz; ÖSYM tercih kılavuzuna göre rehber.",
+        ("kpss-tercih-nasil-yapilir.html", "KPSS Tercihi Nasıl Yapılır? Nitelik Kodu ve 30 Tercih",
+         "KPSS merkezi yerleştirme tercihi nasıl yapılır? ÖSYM AİS'te tercih, nitelik kodları, en fazla 30 tercih, eşit puan kuralı ve itiraz adım adım.",
          TERCIH_REHBERI + sss_html(TERCIH_SSS), "KPSS tercihi nasıl yapılır?"),
-        ("kpss-puan-turleri.html", "KPSS Puan Türleri: P3, P93, P94 Nedir? Hangi Alımlarda Kullanılır? | Aday Memur",
+        ("kpss-puan-turleri.html", "KPSS Puan Türleri: P3, P93, P94 Nedir? | Aday Memur",
          "KPSS P3, P93 ve P94 puan türleri nedir, hangi öğrenim düzeyinde kullanılır, puan nasıl hesaplanır ve kaç yıl geçerlidir? ÖSYM 2026-KPSS kılavuzuna göre rehber.",
          PUAN_TURLERI + sss_html(PUAN_TURLERI_SSS), "KPSS puan türleri"),
-        ("sozlesmeli-personel-4b-nedir.html", "Sözleşmeli Personel (4/B) Nedir? Kadroya Geçiş, 3 Yıl Kuralı, Fesih ve 1 Yıl Bekleme | Aday Memur",
-         "4/B sözleşmeli personel nedir, kaç yılda kadroya geçer? 3 yıl kuralı, 2023 kadro düzenlemesi, istifa ve 1 yıl bekleme kuralı, yeniden atanma, tayin ve izinler; 657 sayılı Kanun ve Esaslar'a göre.",
+        ("sozlesmeli-personel-4b-nedir.html", "Sözleşmeli Personel (4/B) Nedir? Kadroya Geçiş, 3 Yıl Kuralı",
+         "4/B sözleşmeli personel nedir, kaç yılda kadroya geçer? 3 yıl kuralı, 2023 kadro düzenlemesi, istifa ve 1 yıl bekleme, yeniden atanma ve izinler.",
          SOZLESMELI_REHBER + sss_html(SOZLESMELI_SSS), "Sözleşmeli personel (4/B) nedir?"),
-        ("4a-4b-4c-4d-nedir.html", "4/A, 4/B, 4/C, 4/D Nedir? Memur, Sözleşmeli, Geçici Personel ve İşçi Farkı | Aday Memur",
+        ("4a-4b-4c-4d-nedir.html", "4/A, 4/B, 4/C, 4/D Nedir? Memur, Sözleşmeli ve İşçi Farkı",
          "4/A memur, 4/B sözleşmeli personel, 4/C geçici personel ve 4/D işçi nedir, farkları neler? 657 sayılı Kanun'un 4. maddesine göre kısa rehber ve güncel ilanlar.",
          KADRO_TURLERI + sss_html(KADRO_TURLERI_SSS), "4/A, 4/B, 4/C, 4/D nedir?"),
-        ("kariyer-kapisi-basvuru-nasil-yapilir.html", "Kariyer Kapısı Başvuru Nasıl Yapılır? e-Devlet ile Kamu İlanına Başvuru | Aday Memur",
+        ("kariyer-kapisi-basvuru-nasil-yapilir.html", "Kariyer Kapısı Başvuru Nasıl Yapılır? e-Devlet ile Adım Adım",
          "Kariyer Kapısı ve e-Devlet üzerinden memur ve sözleşmeli personel ilanlarına adım adım başvuru, başvuru takibi ve sık yapılan hatalar.",
          BASVURU_REHBERI + sss_html(BASVURU_SSS), "Kariyer Kapısı başvuru rehberi")]:
         (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_, iz=[(ad_, yol_)]), encoding="utf-8")
@@ -998,6 +1067,7 @@ def main(site, base):
     if tk:
         (site / "kpss-takvimi.html").write_text(tk, encoding="utf-8")
         url_listesi.append((f"{base}/kpss-takvimi.html", TAKVIM_TARIH[0]))
+    rehber_dizini(site, base, url_listesi)
     ana_sayfa(site, base, aktif, yil)
     bugun = date.today().isoformat()
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

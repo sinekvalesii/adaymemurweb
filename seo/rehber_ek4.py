@@ -345,23 +345,23 @@ SSS4_5 = [('İmam-hatip olmak için hangi okuldan mezun olmak gerekir?', 'Yönet
 
 # (yol, title, description, govde, sss, kırıntı adı)
 EK_REHBERLER4 = [
-    ('zabita-memuru-olma-sartlari.html', 'Zabıta memuru olma şartları: KPSS puanı, yaş, boy-kilo | Aday Memur',
+    ('zabita-memuru-olma-sartlari.html', 'Zabıta Memuru Olma Şartları: KPSS Puanı, Yaş, Boy ve Kilo',
      'Zabıta memuru olma şartları: en az lise, 30 yaş sınırı, 1,67 ve 1,60 m boy, ±10 kg kilo kuralı, KPSS puan türü, sözlü ve sportif sınav ile şahsen başvuru.',
      REHBER4_1, SSS4_1, 'Zabıta memuru olma şartları'),
 
-    ('saglik-bakanligi-personel-alimi-sartlari.html', 'Sağlık Bakanlığı personel alımı şartları: hemşire ve ebe | Aday Memur',
+    ('saglik-bakanligi-personel-alimi-sartlari.html', 'Sağlık Bakanlığı Personel Alımı Şartları: Hemşire ve Ebe',
      'Sağlık Bakanlığı KPSS ile hemşire, ebe, sağlık teknikeri alımı: puan türü, 30 tercih hakkı, nitelik kodları, yaş şartı, sözleşme türü ve belge teslimi.',
      REHBER4_2, SSS4_2, 'Sağlık Bakanlığı personel alımı'),
 
-    ('bekci-olma-sartlari.html', 'Bekçi olma şartları 2026: yaş, eğitim, ikamet ve sınav | Aday Memur',
+    ('bekci-olma-sartlari.html', 'Bekçi Olma Şartları: Yaş, Eğitim, İkamet ve Sınav',
      "Çarşı ve mahalle bekçisi olma şartları: lise mezuniyeti, 18-31 yaş, bir yıllık ikamet, KPSS'siz yazılı sınav, fiziki yeterlilik, mülakat ve eğitim süresi.",
      REHBER4_3, SSS4_3, 'Bekçi olma şartları'),
 
-    ('polis-olma-sartlari.html', 'Polis olma şartları: POMEM ve PMYO başvurusu, puan, yaş ve boy | Aday Memur',
+    ('polis-olma-sartlari.html', 'Polis Olma Şartları: POMEM, PMYO, Puan, Yaş ve Boy',
      'Polis olma şartları: POMEM için KPSS P3 ve P93, PMYO için TYT puanı, yaş sınırı, boy ve VKİ, fiziki yeterlilik, mülakat, eğitim süresi ve mecburi hizmet.',
      REHBER4_4, SSS4_4, 'Polis olma şartları'),
 
-    ('diyanet-personel-alimi-sartlari.html', 'Diyanet personel alımı şartları: imam-hatip, müezzin, MBSTS | Aday Memur',
+    ('diyanet-personel-alimi-sartlari.html', 'Diyanet Personel Alımı Şartları: İmam-Hatip, Müezzin',
      "İmam-hatip, müezzin-kayyım ve Kur'an kursu öğreticisi olma şartları: öğrenim, hafızlık, KPSS ve DHBT puanı, sözlü sınav, Diyanet Akademisi ve MBSTS.",
      REHBER4_5, SSS4_5, 'Diyanet personel alımı'),
 ]

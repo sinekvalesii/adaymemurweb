@@ -239,17 +239,17 @@ GUVENLIK_SSS = [
 
 # (yol, title, description, govde, kırıntı adı)
 EK_REHBERLER = [
-    ("memur-izinleri.html", "Memur İzinleri 2026: Yıllık İzin, Mazeret, Doğum (24 Hafta), Babalık, Hastalık ve Refakat İzni | Aday Memur",
-     "Memur yıllık izni kaç gün, mazeret izni ve doğum izni ne kadar? 657 sayılı Kanun md. 102-105 ve 7578 sayılı Kanun'la 24 haftaya çıkan analık izni; babalık, hastalık, refakat ve süt izni.",
+    ("memur-izinleri.html", "Memur İzinleri: Yıllık, Mazeret, Doğum ve Hastalık İzni",
+     "Memur yıllık izni kaç gün, mazeret ve doğum izni ne kadar? 24 hafta analık izni, babalık, hastalık, refakat ve süt izni; 657 sayılı Kanun md. 102-105.",
      IZIN_REHBERI, IZIN_SSS, "Memur izinleri"),
-    ("memurluktan-istifa.html", "Memurluktan İstifa Nasıl Yapılır? Bir Ay Bekleme, 10 Gün Kuralı ve Yeniden Memur Olma | Aday Memur",
-     "Memur istifa dilekçesi, bir aylık bekleme, 10 gün göreve gelmeyince çekilmiş sayılma, istifa edenin 6 ay ve 1 yıl sonra yeniden atanması; 657 sayılı Kanun md. 92 ve 94-97'ye göre.",
+    ("memurluktan-istifa.html", "Memurluktan İstifa Nasıl Yapılır? 10 Gün Kuralı ve Dönüş",
+     "Memur istifası nasıl yapılır? Dilekçe, bir ay bekleme, 10 gün gelmeyince çekilmiş sayılma ve yeniden memur olma süreleri; 657 md. 92 ve 94-97.",
      ISTIFA_REHBERI, ISTIFA_SSS, "Memurluktan istifa"),
-    ("memur-disiplin-cezalari.html", "Memur Disiplin Cezaları: Uyarma, Kınama, Aylıktan Kesme, Kademe Durdurma, Memurluktan Çıkarma | Aday Memur",
-     "657 sayılı Kanun md. 125'e göre memur disiplin cezaları ve hangi fiillere verildiği: uyarma, kınama, aylıktan kesme (1/30-1/8), kademe durdurma (1-3 yıl), devlet memurluğundan çıkarma.",
+    ("memur-disiplin-cezalari.html", "Memur Disiplin Cezaları: Uyarmadan Memurluktan Çıkarmaya",
+     "Memur disiplin cezaları ve verildiği fiiller: uyarma, kınama, aylıktan kesme, kademe durdurma ve devlet memurluğundan çıkarma; 657 sayılı Kanun md. 125.",
      DISIPLIN_REHBERI, DISIPLIN_SSS, "Memur disiplin cezaları"),
-    ("guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html", "Güvenlik Soruşturması ve Arşiv Araştırması Nedir? Kimlere Yapılır, Kaç Günde Çıkar? | Aday Memur",
-     "Memur adaylarına yapılan arşiv araştırması ve güvenlik soruşturması nedir, nelere bakılır, kaç iş gününde sonuçlanır, olumsuz çıkarsa ne olur? 7315 sayılı Kanun ve yönetmeliğe göre.",
+    ("guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html", "Güvenlik Soruşturması ve Arşiv Araştırması Kaç Günde Çıkar?",
+     "Memur adaylarına yapılan güvenlik soruşturması ve arşiv araştırması nedir, nelere bakılır, kaç günde çıkar, olumsuzsa ne olur? 7315 sayılı Kanuna göre.",
      GUVENLIK_REHBERI, GUVENLIK_SSS, "Güvenlik soruşturması ve arşiv araştırması"),
 ]
 

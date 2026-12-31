@@ -17,7 +17,7 @@ from .http import session
 from .models import Ham, SourceError
 from .notify import Notifier, pro_condition
 from .sources import ilangov, iskur, kariyerkapisi
-from .text import fold, iller_bul
+from .text import fold, iller_bul, universite_ili
 
 log = logging.getLogger("adaymemur")
 TR = timezone(timedelta(hours=3))
@@ -61,6 +61,8 @@ def to_ilan(h: Ham, prev: dict | None, ts: str) -> dict:
     p = parse.ayristir(h.baslik, h.metin, h.kategori, _d(h.yayin))
     son = h.son_basvuru or p["sonBasvuru"]
     iller = [h.il] if h.il else iller_bul(f"{h.kurum} {h.baslik}", limit=3)
+    if not iller and (u := universite_ili(h.kurum)):
+        iller = [u]
     kadro = h.adet or p["kadro"]
     it = {
         "id": h.id,
@@ -106,7 +108,7 @@ def hash_text(s: str) -> str:
 def dedupe(items: list[dict]) -> list[dict]:
     """Aynı ilan farklı kaynaklarda: kurum + son başvuru (+kadro) eşleşmesi."""
     pri = {"ilangov": 0, "kariyerkapisi": 1, "iskur": 2}
-    groups: dict[tuple, dict] = {}
+    groups: dict[tuple, list[dict]] = {}
     out: list[dict] = []
     items = [{**x, "kaynaklar": list(x["kaynaklar"])[:1]} for x in items]
     for it in items:
@@ -114,15 +116,15 @@ def dedupe(items: list[dict]) -> list[dict]:
     for it in sorted(items, key=lambda x: (not x["detay"], pri[x["kaynak"]])):
         if it["kurum"] and it["sonBasvuru"]:
             key = (fold(it["kurum"])[:40], it["sonBasvuru"])
-            if key in groups:
-                g = groups[key]
-                if g["kadro"] in (None, it["kadro"]) or it["kadro"] is None:
-                    g["kaynaklar"].extend(it["kaynaklar"])
-                    g.setdefault("ayni", []).append(it["id"])
-                    for f in ("logo",):
-                        g[f] = g[f] or it[f]
-                    continue
-            groups[key] = it
+            # Aynı kaynağın iki kaydı ayrı ilandır (ör. İŞKUR'da aynı kurumun farklı illerdeki alımları): birleştirme.
+            g = next((x for x in groups.get(key, []) if x["kaynak"] != it["kaynak"]
+                      and (x["kadro"] in (None, it["kadro"]) or it["kadro"] is None)), None)
+            if g:
+                g["kaynaklar"].extend(it["kaynaklar"])
+                g.setdefault("ayni", []).append(it["id"])
+                g["logo"] = g["logo"] or it["logo"]
+                continue
+            groups.setdefault(key, []).append(it)
         out.append(it)
     return out
 

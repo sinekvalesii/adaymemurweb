@@ -31,6 +31,13 @@ def _tr_date(v: str | None) -> str | None:
     return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else None
 
 
+def calisma_ili(v: str | None) -> str | None:
+    """'İl Geneli Başvuru (İSTANBUL / İSTANBUL MERKEZ)' -> '34'. Parantez içi çalışma yeridir (il / ilçe)."""
+    v = clean(v)
+    m = re.search(r"\(([^/()]+)(?:/[^()]*)?\)", v)
+    return il_kodu(clean(m.group(1))) if m else il_kodu(v)
+
+
 def parse_page(html: str) -> list[Ham]:
     soup = BeautifulSoup(html, "html.parser")
     out = []
@@ -46,7 +53,7 @@ def parse_page(html: str) -> list[Ham]:
             url=DETAIL.format(no),
             kurum=tr_title(clean(org.get_text())) if org else "",
             kategori="İşçi",
-            il=il_kodu(clean(a.get("data-il"))),
+            il=calisma_ili(a.get("data-il")),
             son_basvuru=_tr_date(a.get("data-sontarih")),
             adet=int(adet) if adet and adet.isdigit() else None,
             extra={"meslek": meslek},

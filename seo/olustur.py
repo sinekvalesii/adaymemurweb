@@ -238,7 +238,7 @@ def jobposting(i, metin):
             adr["addressRegion"] = IL[kod]; adr["addressLocality"] = IL[kod]
         return {"@type": "Place", "address": adr}
     il_ = [x for x in (i.get("iller") or []) if x in IL]
-    konum = [yer(x) for x in il_] if 1 <= len(il_) <= 10 else yer()
+    konum = [yer(x) for x in il_] if il_ else yer()
     if isinstance(konum, list) and len(konum) == 1:
         konum = konum[0]
     d = {"@context": "https://schema.org/", "@type": "JobPosting", "title": unv[0],

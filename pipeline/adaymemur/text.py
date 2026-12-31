@@ -90,3 +90,20 @@ def iller_bul(text: str, limit: int = 6) -> list[str]:
         if len(seen) >= limit:
             break
     return seen
+
+
+# Adında il geçmeyen devlet üniversitelerinin merkez kampüs ili (katlanmış ad -> plaka)
+UNI_IL: dict[str, str] = {
+    "inonu": "44", "hacettepe": "06", "gazi": "06", "orta dogu teknik": "06", "ege": "35", "dokuz eylul": "35",
+    "katip celebi": "35", "marmara": "34", "bogazici": "34", "yildiz teknik": "34", "ataturk": "25", "munzur": "62",
+    "recep tayyip erdogan": "53", "gebze teknik": "41", "akdeniz": "07", "cukurova": "01", "erciyes": "38",
+    "abdullah gul": "38", "selcuk": "42", "necmettin erbakan": "42", "firat": "23", "dicle": "21", "harran": "63",
+    "karadeniz teknik": "61", "ondokuz mayis": "55", "pamukkale": "20", "suleyman demirel": "32",
+    "trakya": "22", "hitit": "19", "uludag": "16", "gaziosmanpasa": "60", "cumhuriyet": "58",
+}
+_UNI_RE = re.compile(r"(?:^|\b)(" + "|".join(sorted(UNI_IL, key=len, reverse=True)) + r") universitesi\b")
+
+
+def universite_ili(kurum: str | None) -> str | None:
+    m = _UNI_RE.search(fold(kurum))
+    return UNI_IL[m.group(1)] if m else None

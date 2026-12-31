@@ -63,13 +63,14 @@ from rehber_ek import EK_REHBERLER, EK_TARIH
 from rehber_ek2 import EK_REHBERLER2, EK2_TARIH
 from rehber_ek3 import EK_REHBERLER3, EK3_TARIH
 from rehber_ek4 import EK_REHBERLER4, EK4_TARIH
+from rehber_ek5 import EK_REHBERLER5, EK5_TARIH
 from hesaplama import HESAPLAYICILAR, HESAP_TARIH, HESAP_CSS, _uygulama, _anahtar
 
 REHBER_TARIH = {"aday-memur-nedir.html": "2026-12-26", "memur-olma-sartlari.html": "2026-12-30", "4a-4b-4c-4d-nedir.html": "2026-12-27",
                 "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-28",
-                "kpss-tercih-nasil-yapilir.html": "2026-12-29", "kpss-olmadan-memur-olunur-mu.html": "2026-12-30",
-                "sozlesmeli-personel-4b-nedir.html": "2026-12-27", **EK_TARIH, **EK2_TARIH, **EK3_TARIH, **EK4_TARIH, **HESAP_TARIH,
-                "memur-disiplin-cezalari.html": "2026-12-28", "memurluktan-istifa.html": "2026-12-28"}
+                "kpss-tercih-nasil-yapilir.html": "2026-12-29", "kpss-olmadan-memur-olunur-mu.html": "2026-12-31",
+                "sozlesmeli-personel-4b-nedir.html": "2026-12-27", **EK_TARIH, **EK2_TARIH, **EK3_TARIH, **EK4_TARIH, **EK5_TARIH, **HESAP_TARIH,
+                "memur-disiplin-cezalari.html": "2026-12-28", "memurluktan-istifa.html": "2026-12-28", "memur-maasi-nasil-hesaplanir.html": "2026-12-31"}
 # Article şeması için ilk yayın günleri (SEO_LOG.md). EK3/EK4 rehberleri Article şemasını kendisi ekler.
 YAYIN = {"aday-memur-nedir.html": "2026-12-15", "memur-olma-sartlari.html": "2026-12-23", "4a-4b-4c-4d-nedir.html": "2026-12-23",
          "kariyer-kapisi-basvuru-nasil-yapilir.html": "2026-12-23", "kpss-puan-turleri.html": "2026-12-24", "kpss-tercih-nasil-yapilir.html": "2026-12-24",
@@ -655,12 +656,12 @@ KPSSSIZ_REHBER = """<h1>KPSS olmadan memur olunur mu? KPSS'siz kamu işi yollar�
 <li>EKPSS sonuçları sınav tarihinden itibaren <b>dört yıl</b> geçerlidir.</li>
 <li>Yerleştirme, sonuçlar açıklandıktan sonra yayımlanan tercih kılavuzuna göre adayların tercihleriyle yapılır.</li>
 </ul>
-<p><a href="ilanlar/engelli-memur-alimi.html">Engelli memur alımı ve EKPSS ilanları</a></p></div>
+<p><a href="ilanlar/engelli-memur-alimi.html">Engelli memur alımı ve EKPSS ilanları</a> · <a href="ekpss-tercih-nasil-yapilir.html">EKPSS tercihi nasıl yapılır?</a></p></div>
 <div class="kutu"><h2>3. Kendi sınavını yapan kurumlar ve kadrolar</h2>
 <p>Bazı kamu kadrolarına KPSS yerine başka bir merkezi sınavla ve kurumun kendi giriş sınavıyla girilir:</p>
 <ul>
 <li><b>Üniversitelerde öğretim görevlisi ve araştırma görevlisi:</b> Öğretim Üyesi Dışındaki Öğretim Elemanı Kadrolarına Yapılacak Atamalarda Uygulanacak Merkezi Sınav ile Giriş Sınavlarına İlişkin Usul ve Esaslar Hakkında Yönetmelik'e göre ALES'ten en az 70 puan ve kabul edilen bir yabancı dil sınavından en az 50 puan istenir; yönetmelikte KPSS şartı yoktur. Öğretim görevlisi için en az tezli yüksek lisans, araştırma görevlisi için lisansüstü programa kayıtlı olmak gerekir.</li>
-<li><b>Harp okulları ve astsubay meslek yüksekokulları:</b> ÖSYM'nin 2026-MSÜ Kılavuzu'na göre askerî öğrenci adayları MSÜ sınavıyla belirlenir ve adaylardan YKS'ye de girmeleri istenir. Lise son sınıf öğrencileri ve lise mezunları başvurabilir; KPSS istenmez. Bu yol devlet memurluğu değil, askerî personel olmaya gider.</li>
+<li><b>Harp okulları ve astsubay meslek yüksekokulları:</b> ÖSYM'nin 2026-MSÜ Kılavuzu'na göre askerî öğrenci adayları MSÜ sınavıyla belirlenir ve adaylardan YKS'ye de girmeleri istenir. Lise son sınıf öğrencileri ve lise mezunları başvurabilir; KPSS istenmez. Bu yol devlet memurluğu değil, askerî personel olmaya gider. Tarihler ve adımlar için <a href="msu-basvurusu-nasil-yapilir.html">MSÜ başvurusu nasıl yapılır?</a>, uzman erbaşlık için <a href="uzman-erbas-olma-sartlari.html">uzman erbaş olma şartları</a> rehberine bak.</li>
 </ul>
 <p><b>Kendi sınavını yapan her kurum KPSS'siz değildir.</b> Örneğin Polis Akademisi'nin 33. Dönem POMEM giriş sınavı duyurusunda lisans mezunlarından KPSS P3, önlisans mezunlarından KPSS P93 puanı istenmiştir (ayrıntı: <a href="polis-olma-sartlari.html">polis olma şartları</a>). Çarşı ve mahalle bekçiliğinde ise KPSS aranmaz; adaylar Polis Akademisi ya da Jandarma ve Sahil Güvenlik Akademisi'nin yaptığı ayrı bir giriş sınavına girer (<a href="bekci-olma-sartlari.html">bekçi olma şartları</a>). (A) grubu uzman ve müfettiş yardımcılığı sınavlarında da önce KPSS barajı aranır.</p></div>
 <div class="kutu"><h2>Hangi yol bana uygun?</h2>
@@ -759,7 +760,7 @@ def takvim_sayfasi(site, base):
         return f"<li><b>{e(o.get('baslik'))}</b><small>{e(z)}</small></li>"
     kpss = [o for o in og if "KPSS" in str(o.get("sinav", ""))]
     diger = [o for o in og if o not in kpss]
-    govde = (f"<h1>KPSS {yil} tarihleri ve ÖSYM sınav takvimi</h1><p class='kurum'>KPSS başvuru, sınav ve sonuç tarihleri; diğer ÖSYM sınavlarıyla birlikte.</p>"
+    govde = (f"<h1>KPSS {yil} tarihleri ve ÖSYM sınav takvimi</h1><p class='kurum'>KPSS başvuru, sınav ve sonuç tarihleri; diğer ÖSYM sınavlarıyla birlikte. 2027'de hangi KPSS oturumlarının yapılacağı ve 2026 puanlarının geçerliliği için <a href='kpss-2027-hangi-sinavlar-var.html'>2027'de hangi KPSS sınavları var?</a> rehberine bak.</p>"
              + (f"<div class='kutu'><h2>KPSS {yil} tarihleri</h2><ul class='l'>{''.join(satir_t(o) for o in kpss)}</ul></div>" if kpss else "")
              + (f"<div class='kutu'><h2>Diğer sınavlar</h2><ul class='l'>{''.join(satir_t(o) for o in diger)}</ul></div>" if diger else "")
              + f"<p class='not'>{e(t.get('uyari'))} Kaynak: {e(t.get('kaynak'))}.</p>"
@@ -773,7 +774,8 @@ def takvim_sayfasi(site, base):
 REHBER_KATEGORI = ["Memur olmak: şartlar, kadro türleri ve başvuru", "KPSS: başvuru, puan ve tercih", "Kurumlara ve mesleklere göre alım şartları",
                    "Memurluk: maaş, izin, tayin ve özlük hakları", "Puan hesaplama araçları"]
 _MEMUR_OLMAK = {"memur-olma-sartlari.html", "aday-memur-nedir.html", "4a-4b-4c-4d-nedir.html", "sozlesmeli-personel-4b-nedir.html",
-                "kariyer-kapisi-basvuru-nasil-yapilir.html", "guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html", "kpss-olmadan-memur-olunur-mu.html"}
+                "kariyer-kapisi-basvuru-nasil-yapilir.html", "guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html", "kpss-olmadan-memur-olunur-mu.html",
+                "ekpss-tercih-nasil-yapilir.html", "msu-basvurusu-nasil-yapilir.html"}
 
 
 def rehber_kategori(y):
@@ -894,7 +896,7 @@ def main(site, base):
         tur_say.setdefault(i.get("tur") or "diger", []).append(i)
     gez = ("<div class='kutu'><b>Öğrenime ve KPSS'ye göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/{y}'>{e(KISA.get(y, h1))}</a>" for y, h1, *_ in LANDING) +
-        f"<a href='{base}/rehberler.html'><b>Tüm rehberler</b></a><a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-puan-hesaplama.html'>KPSS puan hesaplama</a><a href='{base}/sinav-puan-hesaplama.html'>YKS, ALES, DGS puan hesaplama</a><a href='{base}/kpss-basvurusu-nasil-yapilir.html'>KPSS başvurusu</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-ile-yerlestikten-sonra-ne-yapilir.html'>Yerleştikten sonra</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/sozlesmeli-personel-4b-nedir.html'>Sözleşmeli personel (4/B)</a><a href='{base}/memur-izinleri.html'>Memur izinleri</a><a href='{base}/memurluktan-istifa.html'>Memurluktan istifa</a><a href='{base}/memur-disiplin-cezalari.html'>Disiplin cezaları</a><a href='{base}/guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html'>Güvenlik soruşturması</a><a href='{base}/memur-maasi-nasil-hesaplanir.html'>Memur maaşı hesaplama</a><a href='{base}/memur-derece-ve-kademe-nedir.html'>Derece ve kademe</a><a href='{base}/memur-tayini-nasil-yapilir.html'>Memur tayini</a><a href='{base}/memurlar-ek-is-yapabilir-mi.html'>Memur ek iş yasağı</a><a href='{base}/gorevde-yukselme-ve-unvan-degisikligi-sinavi.html'>Görevde yükselme</a><a href='{base}/memur-emekliligi.html'>Memur emekliliği</a><a href='{base}/memur-sendikalari.html'>Memur sendikaları</a><a href='{base}/adalet-bakanligi-personel-alimi-sartlari.html'>Adalet Bakanlığı alım şartları</a><a href='{base}/zabita-memuru-olma-sartlari.html'>Zabıta memuru olma şartları</a><a href='{base}/saglik-bakanligi-personel-alimi-sartlari.html'>Sağlık Bakanlığı alım şartları</a><a href='{base}/bekci-olma-sartlari.html'>Bekçi olma şartları</a><a href='{base}/polis-olma-sartlari.html'>Polis olma şartları</a><a href='{base}/diyanet-personel-alimi-sartlari.html'>Diyanet personel alımı</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
+        f"<a href='{base}/rehberler.html'><b>Tüm rehberler</b></a><a href='{base}/kpss-takvimi.html'>KPSS takvimi</a><a href='{base}/kpss-taban-puanlari.html'>KPSS taban puanları</a><a href='{base}/kpss-puan-turleri.html'>KPSS puan türleri</a><a href='{base}/kpss-puan-hesaplama.html'>KPSS puan hesaplama</a><a href='{base}/sinav-puan-hesaplama.html'>YKS, ALES, DGS puan hesaplama</a><a href='{base}/kpss-basvurusu-nasil-yapilir.html'>KPSS başvurusu</a><a href='{base}/kpss-tercih-nasil-yapilir.html'>KPSS tercihi</a><a href='{base}/kpss-ile-yerlestikten-sonra-ne-yapilir.html'>Yerleştikten sonra</a><a href='{base}/kpss-olmadan-memur-olunur-mu.html'>KPSS'siz memurluk</a><a href='{base}/memur-olma-sartlari.html'>Memur olma şartları</a><a href='{base}/4a-4b-4c-4d-nedir.html'>4/A, 4/B, 4/C, 4/D</a><a href='{base}/sozlesmeli-personel-4b-nedir.html'>Sözleşmeli personel (4/B)</a><a href='{base}/memur-izinleri.html'>Memur izinleri</a><a href='{base}/memurluktan-istifa.html'>Memurluktan istifa</a><a href='{base}/memur-disiplin-cezalari.html'>Disiplin cezaları</a><a href='{base}/guvenlik-sorusturmasi-ve-arsiv-arastirmasi.html'>Güvenlik soruşturması</a><a href='{base}/memur-maasi-nasil-hesaplanir.html'>Memur maaşı hesaplama</a><a href='{base}/memur-derece-ve-kademe-nedir.html'>Derece ve kademe</a><a href='{base}/memur-tayini-nasil-yapilir.html'>Memur tayini</a><a href='{base}/memurlar-ek-is-yapabilir-mi.html'>Memur ek iş yasağı</a><a href='{base}/gorevde-yukselme-ve-unvan-degisikligi-sinavi.html'>Görevde yükselme</a><a href='{base}/memur-emekliligi.html'>Memur emekliliği</a><a href='{base}/memur-sendikalari.html'>Memur sendikaları</a><a href='{base}/adalet-bakanligi-personel-alimi-sartlari.html'>Adalet Bakanlığı alım şartları</a><a href='{base}/zabita-memuru-olma-sartlari.html'>Zabıta memuru olma şartları</a><a href='{base}/saglik-bakanligi-personel-alimi-sartlari.html'>Sağlık Bakanlığı alım şartları</a><a href='{base}/bekci-olma-sartlari.html'>Bekçi olma şartları</a><a href='{base}/polis-olma-sartlari.html'>Polis olma şartları</a><a href='{base}/diyanet-personel-alimi-sartlari.html'>Diyanet personel alımı</a><a href='{base}/uzman-erbas-olma-sartlari.html'>Uzman erbaş olma şartları</a><a href='{base}/msu-basvurusu-nasil-yapilir.html'>MSÜ başvurusu</a><a href='{base}/ekpss-tercih-nasil-yapilir.html'>EKPSS tercihi</a><a href='{base}/memur-maas-zammi-2027.html'>Memur maaş zammı 2027</a><a href='{base}/kpss-2027-hangi-sinavlar-var.html'>2027 KPSS sınavları</a><a href='{base}/kariyer-kapisi-basvuru-nasil-yapilir.html'>Başvuru rehberi</a></div><br><b>Kadro türüne göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{TUR[t][1]}.html'>{e(TUR[t][0])} ({len(tur_say[t])})</a>" for t in TUR if t in tur_say) +
         "</div><br><b>İle göre</b><div class='etiket'>" + "".join(
         f"<a href='{base}/ilanlar/{slug(IL[k])}-memur-alimi.html'>{e(IL[k])} ({len(v)})</a>" for k, v in sorted(il_say.items(), key=lambda kv: IL.get(kv[0], "")) if k in IL) + "</div><br><b>Unvana göre</b><div class='etiket'>" + "".join(
@@ -1043,9 +1045,9 @@ def main(site, base):
         (site / yol_).write_text(sayfa(base, yol_, bas_, acik_, govde_ + sss_html(sss_), _ek,
                                        iz=[(ad_, yol_)]), encoding="utf-8")
         url_listesi.append((f"{base}/{yol_}", REHBER_TARIH.get(yol_)))
-    for yol_, bas_, acik_, govde_, sss_, ad_ in EK_REHBERLER + EK_REHBERLER2 + EK_REHBERLER3 + EK_REHBERLER4:
+    for yol_, bas_, acik_, govde_, sss_, ad_ in EK_REHBERLER + EK_REHBERLER2 + EK_REHBERLER3 + EK_REHBERLER4 + EK_REHBERLER5:
         _ek = ""
-        _yayin = EK3_TARIH.get(yol_) or EK4_TARIH.get(yol_)
+        _yayin = EK3_TARIH.get(yol_) or EK4_TARIH.get(yol_) or EK5_TARIH.get(yol_)
         if _yayin:  # 29 Aralık 2026 ve sonraki rehberler: Article ve FAQPage şeması
             _ek = ld({"@context": "https://schema.org", "@type": "Article", "headline": bas_.split(" | ")[0], "description": acik_,
                       "inLanguage": "tr", "datePublished": _yayin, "dateModified": REHBER_TARIH.get(yol_) or _yayin,

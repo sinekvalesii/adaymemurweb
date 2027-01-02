@@ -1,0 +1,20 @@
+# Google Play mağaza kaydı. Yalnızca elle başlatılır.
+name: Google Play
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        type: choice
+        options: [oku, metin]
+        default: oku
+permissions: { contents: read }
+concurrency: { group: play }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests
+      - env: { SA: "${{ secrets.GOOGLE_INDEX_SA }}", ISLEM: "${{ inputs.islem }}" }
+        run: python3 play/play.py "$ISLEM"

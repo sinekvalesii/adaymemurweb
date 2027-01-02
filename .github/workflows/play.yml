@@ -5,7 +5,7 @@ on:
     inputs:
       islem:
         type: choice
-        options: [oku, metin]
+        options: [oku, metin, guvenlik, uretim]
         default: oku
 permissions: { contents: read }
 concurrency: { group: play }

@@ -16,5 +16,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q google-auth requests
-      - env: { SA: "${{ secrets.GOOGLE_INDEX_SA }}", ISLEM: "${{ inputs.islem }}" }
+      - env: { SA: "${{ secrets.GOOGLE_INDEX_SA || secrets.FCM_SA }}", ISLEM: "${{ inputs.islem }}" }
         run: python3 play/play.py "$ISLEM"
